@@ -10,13 +10,19 @@ export async function CourseRegistration({ locale }: { locale: Locale }) {
   const t = dict.course.registration;
 
   return (
-    <div id="register" className="flex flex-col gap-10 scroll-mt-44 lg:scroll-mt-32">
+    <div
+      id="register"
+      className="flex flex-col gap-10 scroll-mt-44 lg:scroll-mt-32"
+    >
       <DocIntro heading={t.heading} subtitle={t.subtitle} />
 
       <DocSection number="1" title={t.sectionTitle}>
         <ol className="flex flex-col gap-3">
           {t.steps.map((text, i) => (
-            <li key={text} className="flex items-start gap-3 rounded-xl bg-[#f7f9fc] p-4 text-xs md:text-sm">
+            <li
+              key={text}
+              className="flex items-start gap-3 rounded-xl bg-[#f7f9fc] p-4 text-xs md:text-sm"
+            >
               <span className="bg-brand-orange flex size-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white">
                 {i + 1}
               </span>
@@ -41,7 +47,10 @@ export async function CourseRegistration({ locale }: { locale: Locale }) {
           <li>{t.termsItem3}</li>
           <li>
             {t.refundPrefix}{" "}
-            <a href={`/${locale}/terms`} className="text-brand-blue hover:underline">
+            <a
+              href={`/${locale}/terms`}
+              className="text-brand-blue hover:underline"
+            >
               {t.termsLinkLabel}
             </a>{" "}
             {t.refundSuffix}

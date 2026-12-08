@@ -1,7 +1,10 @@
 "use client";
 
 import { useMemo } from "react";
-import { AdminRegistrationRow, type Registration } from "@/components/admin/RegistrationRow";
+import {
+  AdminRegistrationRow,
+  type Registration,
+} from "@/components/admin/RegistrationRow";
 import { Pager } from "@/components/admin/Pager";
 import { SearchInput } from "@/components/admin/SearchInput";
 import { TableSkeletonRows } from "@/components/admin/TableSkeletonRows";
@@ -21,26 +24,44 @@ type InstallmentRow = AdminInstallmentRow;
 const PAGE_SIZE = 10;
 
 type Props = {
-  rows: { reg: Registration; hasPlan: boolean; installments: InstallmentRow[] }[];
+  rows: {
+    reg: Registration;
+    hasPlan: boolean;
+    installments: InstallmentRow[];
+  }[];
   search: string;
   onSearchChange: (value: string) => void;
   statusFilter: RegistrationStatusKey | "all";
   onStatusFilterChange: (value: RegistrationStatusKey | "all") => void;
 };
 
-export function AdminTable({ rows, search, onSearchChange, statusFilter, onStatusFilterChange }: Props) {
+export function AdminTable({
+  rows,
+  search,
+  onSearchChange,
+  statusFilter,
+  onStatusFilterChange,
+}: Props) {
   const { loading, pulse } = useLoadingPulse();
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return rows.filter(({ reg, installments }) => {
-      if (statusFilter !== "all" && resolveRegistrationStatus(reg, installments) !== statusFilter) return false;
+      if (
+        statusFilter !== "all" &&
+        resolveRegistrationStatus(reg, installments) !== statusFilter
+      )
+        return false;
       if (!q) return true;
-      return reg.full_name.toLowerCase().includes(q) || reg.email.toLowerCase().includes(q);
+      return (
+        reg.full_name.toLowerCase().includes(q) ||
+        reg.email.toLowerCase().includes(q)
+      );
     });
   }, [rows, search, statusFilter]);
 
-  const { page, setPage, pageCount, paginated, rangeStart, rangeEnd } = usePaginatedList(filtered, PAGE_SIZE);
+  const { page, setPage, pageCount, paginated, rangeStart, rangeEnd } =
+    usePaginatedList(filtered, PAGE_SIZE);
 
   return (
     <div className="flex flex-col gap-4">
@@ -96,10 +117,18 @@ export function AdminTable({ rows, search, onSearchChange, statusFilter, onStatu
                 ]}
               />
             ) : paginated.length === 0 ? (
-              <EmptyTableRow colSpan={8} message="No registrations match this filter." />
+              <EmptyTableRow
+                colSpan={8}
+                message="No registrations match this filter."
+              />
             ) : (
               paginated.map(({ reg, hasPlan, installments }) => (
-                <AdminRegistrationRow key={reg.id} reg={reg} hasPlan={hasPlan} installments={installments} />
+                <AdminRegistrationRow
+                  key={reg.id}
+                  reg={reg}
+                  hasPlan={hasPlan}
+                  installments={installments}
+                />
               ))
             )}
           </tbody>

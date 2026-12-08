@@ -48,10 +48,22 @@ const EN: CourseGuideData = {
     { href: "#course-contact", label: "Contact" },
   ],
   programStructure: [
-    ["Language Courses", "Daily BIPA and English classes to build communication skills"],
-    ["Digital Marketing Course", "Step-by-step learning from marketing fundamentals to campaign execution"],
-    ["Individual & Group Project", "Teams develop a marketing strategy, content, and final presentation"],
-    ["Cultural Sessions", "Insights into Indonesian and Japanese business culture"],
+    [
+      "Language Courses",
+      "Daily BIPA and English classes to build communication skills",
+    ],
+    [
+      "Digital Marketing Course",
+      "Step-by-step learning from marketing fundamentals to campaign execution",
+    ],
+    [
+      "Individual & Group Project",
+      "Teams develop a marketing strategy, content, and final presentation",
+    ],
+    [
+      "Cultural Sessions",
+      "Insights into Indonesian and Japanese business culture",
+    ],
   ],
   addOnRows: [
     ["Breakfast for 2 weeks", "¥16,083"],
@@ -96,16 +108,48 @@ const EN: CourseGuideData = {
     ["10th Session", "120 minutes", "English Post Test"],
   ],
   bipaSyllabus: [
-    ["1st Session", "Unit 1: Self-Introduction (1)", "Pronounce Indonesian alphabet, greet, introduce him/herself in a simple monologue"],
-    ["2nd Session", "Unit 1: Self-Introduction (2)", "Introduce origin and personal details (phone number, address)"],
-    ["3rd Session", "Unit 1: Self-Introduction (3)", "Ask and answer questions related to self-introduction"],
-    ["4th Session", "Unit 2: Introducing Others (1)", "Introduce others, describe others' profession"],
+    [
+      "1st Session",
+      "Unit 1: Self-Introduction (1)",
+      "Pronounce Indonesian alphabet, greet, introduce him/herself in a simple monologue",
+    ],
+    [
+      "2nd Session",
+      "Unit 1: Self-Introduction (2)",
+      "Introduce origin and personal details (phone number, address)",
+    ],
+    [
+      "3rd Session",
+      "Unit 1: Self-Introduction (3)",
+      "Ask and answer questions related to self-introduction",
+    ],
+    [
+      "4th Session",
+      "Unit 2: Introducing Others (1)",
+      "Introduce others, describe others' profession",
+    ],
     ["5th Session", "Unit 2: Introducing Others (2)", "Describe others"],
-    ["6th Session", "Unit 2: Introducing Others (3)", "Describe family members"],
-    ["7th Session", "Unit 3: Positions (1)", "Identify position vocabulary; ask and tell positions of objects"],
+    [
+      "6th Session",
+      "Unit 2: Introducing Others (3)",
+      "Describe family members",
+    ],
+    [
+      "7th Session",
+      "Unit 3: Positions (1)",
+      "Identify position vocabulary; ask and tell positions of objects",
+    ],
     ["8th Session", "Unit 3: Positions (2)", "Describe room positions"],
-    ["9th Session", "Unit 4: Directions (1)", "Identify compass and direction vocabulary; ask and give simple directions"],
-    ["10th Session", "Unit 4: Directions (2)", "Ask and give complex directions"],
+    [
+      "9th Session",
+      "Unit 4: Directions (1)",
+      "Identify compass and direction vocabulary; ask and give simple directions",
+    ],
+    [
+      "10th Session",
+      "Unit 4: Directions (2)",
+      "Ask and give complex directions",
+    ],
   ],
   scheduleRows: [
     {
@@ -154,7 +198,8 @@ const EN: CourseGuideData = {
       topic: "Business Culture & Communication",
       bipa: "Daily Conversation",
       english: "Email & Text Communication",
-      digitalMarketing: "Japanese Business Culture Insight & Global Cross-Cultural Communication",
+      digitalMarketing:
+        "Japanese Business Culture Insight & Global Cross-Cultural Communication",
       groupTask: "Marketing Content Creation",
       catchUp: "Update & Evaluation Progress of Group Task",
     },
@@ -208,9 +253,18 @@ const EN: CourseGuideData = {
         "Initial team bonding established",
         "Identify initial characteristics of the chosen brand",
       ],
-      materials: ["Welcoming Speech & Organizer Profile", "Program Deep-Dive (Modules 1–4)", "Program Rules & Guide Book orientation", "Team Building & brand selection workshop"],
-      output: ["Official group list & designated group leaders", "Brand selection form with rationale"],
-      groupTask: "Create a slide deck or report covering The Team (profiles & roles), The Goal, and The Brand (industry, social handles, and why it's interesting to analyze).",
+      materials: [
+        "Welcoming Speech & Organizer Profile",
+        "Program Deep-Dive (Modules 1–4)",
+        "Program Rules & Guide Book orientation",
+        "Team Building & brand selection workshop",
+      ],
+      output: [
+        "Official group list & designated group leaders",
+        "Brand selection form with rationale",
+      ],
+      groupTask:
+        "Create a slide deck or report covering The Team (profiles & roles), The Goal, and The Brand (industry, social handles, and why it's interesting to analyze).",
     },
     {
       day: "Day 2",
@@ -227,9 +281,15 @@ const EN: CourseGuideData = {
         "Understand the Brand Equity Model",
         "Identify emotional triggers that drive brand loyalty",
       ],
-      materials: ["Introduction to Marketing, 4P, 4C Diamonds, SWOT", "Introduction to Branding, Brand Equity Model", "Growing a Brand & Building Positioning, Emotion & Insight", "Integrated case studies"],
+      materials: [
+        "Introduction to Marketing, 4P, 4C Diamonds, SWOT",
+        "Introduction to Branding, Brand Equity Model",
+        "Growing a Brand & Building Positioning, Emotion & Insight",
+        "Integrated case studies",
+      ],
       output: ["Marketing and Branding Analysis"],
-      groupTask: "Using the Day 1 brand, create a presentation covering marketing & branding analysis with the frameworks above.",
+      groupTask:
+        "Using the Day 1 brand, create a presentation covering marketing & branding analysis with the frameworks above.",
     },
     {
       day: "Day 3",
@@ -246,9 +306,15 @@ const EN: CourseGuideData = {
         "Identify Consumer Insights (Pain & Passion Points)",
         "Translate consumer problems into brand solutions",
       ],
-      materials: ["Introduction to Brand Positioning", "Finding the Brand Benefit; Functional & Emotional Benefit", "Understanding your consumer; Passion & Pain Points", "Case studies"],
+      materials: [
+        "Introduction to Brand Positioning",
+        "Finding the Brand Benefit; Functional & Emotional Benefit",
+        "Understanding your consumer; Passion & Pain Points",
+        "Case studies",
+      ],
       output: ["Brand Strategy & Consumer Insight Analysis"],
-      groupTask: "Develop a presentation covering: Consumer Profile, Benefit Ladder, and a Positioning Statement for the chosen brand.",
+      groupTask:
+        "Develop a presentation covering: Consumer Profile, Benefit Ladder, and a Positioning Statement for the chosen brand.",
     },
     {
       day: "Day 4",
@@ -265,9 +331,14 @@ const EN: CourseGuideData = {
         "Develop a Campaign Plan with measurable KPIs",
         "Select the right media channels for the target audience",
       ],
-      materials: ["Content Marketing Principles & Strategy", "Campaign & Media Planning: Objective, Message, Channel, KPI", "Case study"],
+      materials: [
+        "Content Marketing Principles & Strategy",
+        "Campaign & Media Planning: Objective, Message, Channel, KPI",
+        "Case study",
+      ],
       output: ["Integrated Content & Campaign Marketing Plan"],
-      groupTask: "Define Content Pillars & strategy, set one Campaign Objective & Core Message, and select 3+ Channels with a KPI for each.",
+      groupTask:
+        "Define Content Pillars & strategy, set one Campaign Objective & Core Message, and select 3+ Channels with a KPI for each.",
     },
     {
       day: "Day 5",
@@ -284,15 +355,23 @@ const EN: CourseGuideData = {
         "Objectively evaluate creative work using standardized frameworks",
         "Give constructive, strategy-based feedback",
       ],
-      materials: ["Principles & Guidelines of Creative Brief", "How to Assess Creative Works, A.B.C.D.E, Case study"],
-      output: ["Professional Creative Brief Document", "Creative Assessment Scorecard"],
-      groupTask: "Write a Creative Brief for one asset, then evaluate an existing ad/post from the chosen brand using the A.B.C.D.E. Framework.",
+      materials: [
+        "Principles & Guidelines of Creative Brief",
+        "How to Assess Creative Works, A.B.C.D.E, Case study",
+      ],
+      output: [
+        "Professional Creative Brief Document",
+        "Creative Assessment Scorecard",
+      ],
+      groupTask:
+        "Write a Creative Brief for one asset, then evaluate an existing ad/post from the chosen brand using the A.B.C.D.E. Framework.",
     },
   ],
   careerPrepDays: [
     {
       day: "Day 8",
-      title: "Japanese Business Culture Insight & Global Cross-Cultural Communication",
+      title:
+        "Japanese Business Culture Insight & Global Cross-Cultural Communication",
       objectives: [
         "Core values of Japanese business etiquette (Hou-Ren-So, Omotenashi, Punctuality)",
         "High-Context (Japan) vs. Low-Context (Global) communication styles",
@@ -303,7 +382,11 @@ const EN: CourseGuideData = {
         "Apply professional etiquette suitable for a global company",
         "Navigate cultural misunderstandings using a 'Global Mindset'",
       ],
-      materials: ["Understanding Horenso and 'Preparation' (Nemawashi)", "Cross-cultural communication & decision-making framework", "Being assertive yet polite in non-Japanese settings"],
+      materials: [
+        "Understanding Horenso and 'Preparation' (Nemawashi)",
+        "Cross-cultural communication & decision-making framework",
+        "Being assertive yet polite in non-Japanese settings",
+      ],
       output: ["A 'Cultural Adaptability' checklist for global teamwork"],
     },
     {
@@ -319,8 +402,16 @@ const EN: CourseGuideData = {
         "Answer common interview questions with confidence",
         "Build a professional digital presence to attract recruiters",
       ],
-      materials: ["Resume & LinkedIn 101: formatting, keywords, the STAR method", "The 'Digital Marketer' Portfolio", "Mock Interview & Elevator Pitches", "Job Hunting Strategy"],
-      output: ["Draft of an updated CV/Resume or LinkedIn headline", "Personal Elevator Pitch"],
+      materials: [
+        "Resume & LinkedIn 101: formatting, keywords, the STAR method",
+        "The 'Digital Marketer' Portfolio",
+        "Mock Interview & Elevator Pitches",
+        "Job Hunting Strategy",
+      ],
+      output: [
+        "Draft of an updated CV/Resume or LinkedIn headline",
+        "Personal Elevator Pitch",
+      ],
     },
   ],
   individualChallenge: [
@@ -343,8 +434,14 @@ const JA: CourseGuideData = {
   ],
   programStructure: [
     ["語学コース", "コミュニケーション力を養う毎日のBIPA・英語クラス"],
-    ["デジタルマーケティングコース", "マーケティングの基礎からキャンペーン実施までを段階的に学ぶ"],
-    ["個人・グループプロジェクト", "チームでマーケティング戦略・コンテンツ・最終プレゼンテーションを作成"],
+    [
+      "デジタルマーケティングコース",
+      "マーケティングの基礎からキャンペーン実施までを段階的に学ぶ",
+    ],
+    [
+      "個人・グループプロジェクト",
+      "チームでマーケティング戦略・コンテンツ・最終プレゼンテーションを作成",
+    ],
     ["文化交流セッション", "インドネシアと日本のビジネス文化への理解を深める"],
   ],
   addOnRows: [
@@ -371,7 +468,12 @@ const JA: CourseGuideData = {
     "修了証と学習成果レポート",
     "ビザサポート",
   ],
-  notIncluded: ["食事（追加オプション選択時を除く）", "現地での日常の交通費", "航空券", "個人的な出費"],
+  notIncluded: [
+    "食事（追加オプション選択時を除く）",
+    "現地での日常の交通費",
+    "航空券",
+    "個人的な出費",
+  ],
   businessEnglishSyllabus: [
     ["第1回", "120分", "自己紹介"],
     ["第2回", "120分", "商品と強みを説明する"],
@@ -385,15 +487,35 @@ const JA: CourseGuideData = {
     ["第10回", "120分", "英語ポストテスト"],
   ],
   bipaSyllabus: [
-    ["第1回", "ユニット1: 自己紹介 (1)", "インドネシア語のアルファベットを発音し、簡単な独話で挨拶・自己紹介ができる"],
-    ["第2回", "ユニット1: 自己紹介 (2)", "出身地や個人情報（電話番号・住所）を紹介できる"],
-    ["第3回", "ユニット1: 自己紹介 (3)", "自己紹介に関する質問をし、答えることができる"],
+    [
+      "第1回",
+      "ユニット1: 自己紹介 (1)",
+      "インドネシア語のアルファベットを発音し、簡単な独話で挨拶・自己紹介ができる",
+    ],
+    [
+      "第2回",
+      "ユニット1: 自己紹介 (2)",
+      "出身地や個人情報（電話番号・住所）を紹介できる",
+    ],
+    [
+      "第3回",
+      "ユニット1: 自己紹介 (3)",
+      "自己紹介に関する質問をし、答えることができる",
+    ],
     ["第4回", "ユニット2: 他者紹介 (1)", "他者を紹介し、職業を説明できる"],
     ["第5回", "ユニット2: 他者紹介 (2)", "他者について説明できる"],
     ["第6回", "ユニット2: 他者紹介 (3)", "家族について説明できる"],
-    ["第7回", "ユニット3: 位置表現 (1)", "位置に関する語彙を理解し、物の位置を尋ね・答えられる"],
+    [
+      "第7回",
+      "ユニット3: 位置表現 (1)",
+      "位置に関する語彙を理解し、物の位置を尋ね・答えられる",
+    ],
     ["第8回", "ユニット3: 位置表現 (2)", "部屋の位置関係を説明できる"],
-    ["第9回", "ユニット4: 方向表現 (1)", "方角・方向に関する語彙を理解し、簡単な道案内ができる"],
+    [
+      "第9回",
+      "ユニット4: 方向表現 (1)",
+      "方角・方向に関する語彙を理解し、簡単な道案内ができる",
+    ],
     ["第10回", "ユニット4: 方向表現 (2)", "複雑な道案内ができる"],
   ],
   scheduleRows: [
@@ -443,7 +565,8 @@ const JA: CourseGuideData = {
       topic: "ビジネス文化とコミュニケーション",
       bipa: "日常会話",
       english: "メール・テキストでのやり取り",
-      digitalMarketing: "日本のビジネス文化理解とグローバルな異文化コミュニケーション",
+      digitalMarketing:
+        "日本のビジネス文化理解とグローバルな異文化コミュニケーション",
       groupTask: "マーケティングコンテンツ制作",
       catchUp: "グループ課題の進捗確認・振り返り",
     },
@@ -497,9 +620,18 @@ const JA: CourseGuideData = {
         "初期のチームの絆を築く",
         "選定したブランドの初期特徴を把握する",
       ],
-      materials: ["ウェルカムスピーチ・運営者プロフィール", "プログラム詳細解説（モジュール1〜4）", "プログラムルール・ガイドブックのオリエンテーション", "チームビルディング・ブランド選定ワークショップ"],
-      output: ["正式なグループリストとグループリーダーの選出", "根拠付きのブランド選定フォーム"],
-      groupTask: "チーム（プロフィールと役割）、目標、ブランド（業界、SNSアカウント、分析対象として興味深い理由）についてまとめたスライドまたはレポートを作成する。",
+      materials: [
+        "ウェルカムスピーチ・運営者プロフィール",
+        "プログラム詳細解説（モジュール1〜4）",
+        "プログラムルール・ガイドブックのオリエンテーション",
+        "チームビルディング・ブランド選定ワークショップ",
+      ],
+      output: [
+        "正式なグループリストとグループリーダーの選出",
+        "根拠付きのブランド選定フォーム",
+      ],
+      groupTask:
+        "チーム（プロフィールと役割）、目標、ブランド（業界、SNSアカウント、分析対象として興味深い理由）についてまとめたスライドまたはレポートを作成する。",
     },
     {
       day: "Day 2",
@@ -516,9 +648,15 @@ const JA: CourseGuideData = {
         "ブランドエクイティモデルを理解する",
         "ブランドロイヤルティを生む感情的トリガーを特定できる",
       ],
-      materials: ["マーケティング、4P、4Cダイヤモンド、SWOTの紹介", "ブランディング、ブランドエクイティモデルの紹介", "ブランドの成長・ポジショニング構築・感情とインサイト", "統合ケーススタディ"],
+      materials: [
+        "マーケティング、4P、4Cダイヤモンド、SWOTの紹介",
+        "ブランディング、ブランドエクイティモデルの紹介",
+        "ブランドの成長・ポジショニング構築・感情とインサイト",
+        "統合ケーススタディ",
+      ],
       output: ["マーケティング・ブランディング分析"],
-      groupTask: "Day 1で選定したブランドを用いて、上記のフレームワークに基づくマーケティング・ブランディング分析のプレゼンテーションを作成する。",
+      groupTask:
+        "Day 1で選定したブランドを用いて、上記のフレームワークに基づくマーケティング・ブランディング分析のプレゼンテーションを作成する。",
     },
     {
       day: "Day 3",
@@ -535,9 +673,15 @@ const JA: CourseGuideData = {
         "消費者インサイト（ペイン・パッションポイント）を特定できる",
         "消費者の課題をブランドソリューションに転換できる",
       ],
-      materials: ["ブランドポジショニングの紹介", "ブランドベネフィットの発見：機能的・感情的ベネフィット", "消費者理解：パッション・ペインポイント", "ケーススタディ"],
+      materials: [
+        "ブランドポジショニングの紹介",
+        "ブランドベネフィットの発見：機能的・感情的ベネフィット",
+        "消費者理解：パッション・ペインポイント",
+        "ケーススタディ",
+      ],
       output: ["ブランド戦略・消費者インサイト分析"],
-      groupTask: "選定ブランドについて、消費者プロフィール、ベネフィットラダー、ポジショニングステートメントをまとめたプレゼンテーションを作成する。",
+      groupTask:
+        "選定ブランドについて、消費者プロフィール、ベネフィットラダー、ポジショニングステートメントをまとめたプレゼンテーションを作成する。",
     },
     {
       day: "Day 4",
@@ -554,9 +698,14 @@ const JA: CourseGuideData = {
         "測定可能なKPIを持つキャンペーンプランを策定できる",
         "ターゲットオーディエンスに適したメディアチャネルを選定できる",
       ],
-      materials: ["コンテンツマーケティングの原則と戦略", "キャンペーン・メディアプランニング：目的・メッセージ・チャネル・KPI", "ケーススタディ"],
+      materials: [
+        "コンテンツマーケティングの原則と戦略",
+        "キャンペーン・メディアプランニング：目的・メッセージ・チャネル・KPI",
+        "ケーススタディ",
+      ],
       output: ["統合されたコンテンツ・キャンペーンマーケティングプラン"],
-      groupTask: "コンテンツピラーと戦略を定義し、キャンペーン目的とコアメッセージを1つ設定、KPI付きで3つ以上のチャネルを選定する。",
+      groupTask:
+        "コンテンツピラーと戦略を定義し、キャンペーン目的とコアメッセージを1つ設定、KPI付きで3つ以上のチャネルを選定する。",
     },
     {
       day: "Day 5",
@@ -573,9 +722,16 @@ const JA: CourseGuideData = {
         "標準化されたフレームワークを用いてクリエイティブ作品を客観的に評価できる",
         "戦略に基づいた建設的なフィードバックができる",
       ],
-      materials: ["クリエイティブブリーフの原則とガイドライン", "クリエイティブ作品の評価方法、A.B.C.D.E、ケーススタディ"],
-      output: ["プロフェッショナルなクリエイティブブリーフ文書", "クリエイティブ評価スコアカード"],
-      groupTask: "1つの制作物についてクリエイティブブリーフを作成し、A.B.C.D.E.フレームワークを用いて選定ブランドの既存広告・投稿を評価する。",
+      materials: [
+        "クリエイティブブリーフの原則とガイドライン",
+        "クリエイティブ作品の評価方法、A.B.C.D.E、ケーススタディ",
+      ],
+      output: [
+        "プロフェッショナルなクリエイティブブリーフ文書",
+        "クリエイティブ評価スコアカード",
+      ],
+      groupTask:
+        "1つの制作物についてクリエイティブブリーフを作成し、A.B.C.D.E.フレームワークを用いて選定ブランドの既存広告・投稿を評価する。",
     },
   ],
   careerPrepDays: [
@@ -592,7 +748,11 @@ const JA: CourseGuideData = {
         "グローバル企業に適したプロフェッショナルなマナーを実践できる",
         "「グローバルマインドセット」を用いて文化的な誤解に対応できる",
       ],
-      materials: ["報連相と「根回し（準備）」の理解", "異文化コミュニケーション・意思決定のフレームワーク", "非日本的な環境でアサーティブかつ礼儀正しく振る舞う方法"],
+      materials: [
+        "報連相と「根回し（準備）」の理解",
+        "異文化コミュニケーション・意思決定のフレームワーク",
+        "非日本的な環境でアサーティブかつ礼儀正しく振る舞う方法",
+      ],
       output: ["グローバルなチームワークのための「文化適応力」チェックリスト"],
     },
     {
@@ -608,8 +768,16 @@ const JA: CourseGuideData = {
         "よくある面接質問に自信を持って答えられる",
         "採用担当者の目を引くプロフェッショナルなデジタルプレゼンスを構築できる",
       ],
-      materials: ["履歴書・LinkedIn 101：フォーマット、キーワード、STAR法", "「デジタルマーケター」ポートフォリオ", "模擬面接・エレベーターピッチ", "就職活動戦略"],
-      output: ["更新した履歴書またはLinkedInヘッドラインの草案", "個人のエレベーターピッチ"],
+      materials: [
+        "履歴書・LinkedIn 101：フォーマット、キーワード、STAR法",
+        "「デジタルマーケター」ポートフォリオ",
+        "模擬面接・エレベーターピッチ",
+        "就職活動戦略",
+      ],
+      output: [
+        "更新した履歴書またはLinkedInヘッドラインの草案",
+        "個人のエレベーターピッチ",
+      ],
     },
   ],
   individualChallenge: [

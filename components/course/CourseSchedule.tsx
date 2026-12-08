@@ -8,7 +8,10 @@ function ScheduleRows({ rows }: { rows: ScheduleRow[] }) {
   return (
     <>
       {rows.map((row, i) => (
-        <tr key={row.day} className={`border-t border-[#eee] hover:bg-[#f4f8ff] ${i % 2 === 1 ? "bg-[#fafbfd]" : "bg-white"}`}>
+        <tr
+          key={row.day}
+          className={`border-t border-[#eee] hover:bg-[#f4f8ff] ${i % 2 === 1 ? "bg-[#fafbfd]" : "bg-white"}`}
+        >
           <td className="px-3 py-3 font-bold text-brand-blue">{row.day}</td>
           <td className="px-3 py-3 font-medium text-black">{row.topic}</td>
           <td className="px-3 py-3 text-black/60">{row.bipa}</td>
@@ -28,7 +31,10 @@ export async function CourseSchedule({ locale }: { locale: Locale }) {
   const { scheduleRows } = getCourseGuide(locale);
 
   return (
-    <div id="schedule" className="flex flex-col gap-6 scroll-mt-44 lg:scroll-mt-32">
+    <div
+      id="schedule"
+      className="flex flex-col gap-6 scroll-mt-44 lg:scroll-mt-32"
+    >
       <DocIntro heading={t.heading} subtitle={t.subtitle} />
 
       <Reveal className="w-full overflow-x-auto rounded-xl border border-[#e5e5e5] shadow-sm">
@@ -36,7 +42,10 @@ export async function CourseSchedule({ locale }: { locale: Locale }) {
           <thead>
             <tr className="bg-brand-orange">
               {t.headers.map((h) => (
-                <th key={h} className="px-3 py-3 font-semibold whitespace-nowrap text-white first:rounded-tl-xl last:rounded-tr-xl">
+                <th
+                  key={h}
+                  className="px-3 py-3 font-semibold whitespace-nowrap text-white first:rounded-tl-xl last:rounded-tr-xl"
+                >
                   {h}
                 </th>
               ))}
@@ -45,13 +54,19 @@ export async function CourseSchedule({ locale }: { locale: Locale }) {
           <tbody>
             <ScheduleRows rows={scheduleRows.slice(0, 5)} />
             <tr className="border-t border-[#eee] bg-amber-50">
-              <td colSpan={7} className="px-3 py-3 text-center font-semibold text-amber-700">
+              <td
+                colSpan={7}
+                className="px-3 py-3 text-center font-semibold text-amber-700"
+              >
                 {t.weekendTrip}
               </td>
             </tr>
             <ScheduleRows rows={scheduleRows.slice(5)} />
             <tr className="border-t border-[#eee] bg-[#f7f9fc]">
-              <td colSpan={7} className="rounded-b-xl px-3 py-3 text-center font-semibold text-black/60">
+              <td
+                colSpan={7}
+                className="rounded-b-xl px-3 py-3 text-center font-semibold text-black/60"
+              >
                 {t.weekendReturn}
               </td>
             </tr>

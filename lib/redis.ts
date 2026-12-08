@@ -7,4 +7,6 @@ import { env } from "@/lib/env";
 // Null in dev so local work never requires an Upstash project.
 const isDev = process.env.NODE_ENV === "development";
 
-export const redis = isDev ? null : new Redis({ url: env.upstashRedisUrl, token: env.upstashRedisToken });
+export const redis = isDev
+  ? null
+  : new Redis({ url: env.upstashRedisUrl, token: env.upstashRedisToken });

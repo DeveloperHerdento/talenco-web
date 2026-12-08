@@ -8,20 +8,36 @@ import { PaymentSuccessBadge } from "@/components/payment/PaymentSuccessBadge";
 import { LineGroupInvite } from "@/components/payment/LineGroupInvite";
 import { formatJpy } from "@/lib/constants/payment";
 
-type ApiInstallmentRow = { installment_no: number; amount: number; due_date: string; status: string };
+type ApiInstallmentRow = {
+  installment_no: number;
+  amount: number;
+  due_date: string;
+  status: string;
+};
 
-async function fetchInstallmentStatus(accessToken: string): Promise<ApiInstallmentRow[] | null> {
-  const res = await fetch(`/api/payment/installment-status?accessToken=${encodeURIComponent(accessToken)}`);
+async function fetchInstallmentStatus(
+  accessToken: string,
+): Promise<ApiInstallmentRow[] | null> {
+  const res = await fetch(
+    `/api/payment/installment-status?accessToken=${encodeURIComponent(accessToken)}`,
+  );
   if (!res.ok) return null;
   const json = await res.json();
   return json.installments as ApiInstallmentRow[];
 }
 
-async function pollUntilSettled(accessToken: string, targetNos: number[], attempts = 8, intervalMs = 1500): Promise<ApiInstallmentRow[] | null> {
+async function pollUntilSettled(
+  accessToken: string,
+  targetNos: number[],
+  attempts = 8,
+  intervalMs = 1500,
+): Promise<ApiInstallmentRow[] | null> {
   let last: ApiInstallmentRow[] | null = null;
   for (let i = 0; i < attempts; i++) {
     last = await fetchInstallmentStatus(accessToken);
-    const stillCharging = last?.some((r) => targetNos.includes(r.installment_no) && r.status === "charging");
+    const stillCharging = last?.some(
+      (r) => targetNos.includes(r.installment_no) && r.status === "charging",
+    );
     if (last && !stillCharging) return last;
     await new Promise((resolve) => setTimeout(resolve, intervalMs));
   }
@@ -50,7 +66,12 @@ const STATUS_LABEL: Record<InstallmentRow["status"], string> = {
   manual_pending: "要お支払い / Action needed",
 };
 
-export function InstallmentPaymentPanel({ accessToken, installments, cardLast4, planStatus }: InstallmentPaymentPanelProps) {
+export function InstallmentPaymentPanel({
+  accessToken,
+  installments,
+  cardLast4,
+  planStatus,
+}: InstallmentPaymentPanelProps) {
   const [rows, setRows] = useState(installments);
   const [busy, setBusy] = useState<"next" | "all" | null>(null);
   const [error, setError] = useState("");
@@ -75,21 +96,27 @@ export function InstallmentPaymentPanel({ accessToken, installments, cardLast4, 
         return;
       }
 
-      const targetNos = (mode === "next" ? unpaid.slice(0, 1) : unpaid).map((r) => r.installmentNo);
+      const targetNos = (mode === "next" ? unpaid.slice(0, 1) : unpaid).map(
+        (r) => r.installmentNo,
+      );
       const settled = await pollUntilSettled(accessToken, targetNos);
       if (settled) {
         setRows(
           settled.map((r) => ({
             installmentNo: r.installment_no,
-            amountJpy: rows.find((x) => x.installmentNo === r.installment_no)?.amountJpy ?? 0,
+            amountJpy:
+              rows.find((x) => x.installmentNo === r.installment_no)
+                ?.amountJpy ?? 0,
             dueDate: r.due_date,
             status: r.status as InstallmentRow["status"],
-          }))
+          })),
         );
       }
       setBusy(null);
     } catch {
-      setError("ネットワークエラーが発生しました。再度お試しください。/ Network error. Please try again.");
+      setError(
+        "ネットワークエラーが発生しました。再度お試しください。/ Network error. Please try again.",
+      );
       setBusy(null);
     }
   };
@@ -98,7 +125,9 @@ export function InstallmentPaymentPanel({ accessToken, installments, cardLast4, 
     return (
       <Reveal className="flex flex-col items-center gap-3 rounded-2xl border border-[#ececec] p-8 text-center">
         <PaymentSuccessBadge />
-        <p className="text-sm font-semibold text-black">分割払いが完了しました</p>
+        <p className="text-sm font-semibold text-black">
+          分割払いが完了しました
+        </p>
         <p className="text-xs text-black/50">All installments are paid.</p>
         <LineGroupInvite />
       </Reveal>
@@ -112,7 +141,9 @@ export function InstallmentPaymentPanel({ accessToken, installments, cardLast4, 
       <div className="mb-5 border-b border-[#ececec] pb-5">
         <h2 className="text-lg font-bold text-black">分割払いのお支払い状況</h2>
         <p className="text-sm text-black/50">Installment Plan</p>
-        <p className="mt-2 text-xs text-black/45">表示金額はすべて税抜きです。/ All amounts shown are excluding tax.</p>
+        <p className="mt-2 text-xs text-black/45">
+          表示金額はすべて税抜きです。/ All amounts shown are excluding tax.
+        </p>
       </div>
 
       <ul className="mb-5 space-y-2">
@@ -122,13 +153,21 @@ export function InstallmentPaymentPanel({ accessToken, installments, cardLast4, 
             className="flex items-center justify-between rounded-lg border border-[#ececec] px-4 py-3 text-sm"
           >
             <span className="flex items-center gap-2 text-black/70">
-              <span className="font-semibold text-black">{row.installmentNo}回目</span>
+              <span className="font-semibold text-black">
+                {row.installmentNo}回目
+              </span>
               <span className="text-black/40">·</span>
-              <Calendar size={14} className="text-black/40" aria-hidden="true" />
+              <Calendar
+                size={14}
+                className="text-black/40"
+                aria-hidden="true"
+              />
               {row.dueDate}
             </span>
             <span className="flex items-center gap-3">
-              <span className="font-semibold text-black">{formatJpy(row.amountJpy)}</span>
+              <span className="font-semibold text-black">
+                {formatJpy(row.amountJpy)}
+              </span>
               <span
                 className={`rounded-full px-2.5 py-1 text-xs font-bold ${
                   row.status === "paid"
@@ -154,7 +193,11 @@ export function InstallmentPaymentPanel({ accessToken, installments, cardLast4, 
 
       {error && (
         <div className="mb-5 flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-4 py-3">
-          <AlertCircle size={16} className="mt-0.5 shrink-0 text-red-500" aria-hidden="true" />
+          <AlertCircle
+            size={16}
+            className="mt-0.5 shrink-0 text-red-500"
+            aria-hidden="true"
+          />
           <p className="text-sm text-red-600">{error}</p>
         </div>
       )}
@@ -166,7 +209,9 @@ export function InstallmentPaymentPanel({ accessToken, installments, cardLast4, 
           disabled={busy !== null}
           className="w-full justify-center"
         >
-          {busy === "next" ? "処理中... / Processing..." : `次回分を今すぐ支払う (${formatJpy(nextDue.amountJpy)}) / Pay Next Now`}
+          {busy === "next"
+            ? "処理中... / Processing..."
+            : `次回分を今すぐ支払う (${formatJpy(nextDue.amountJpy)}) / Pay Next Now`}
         </Button>
         {unpaid.length > 1 && (
           <Button

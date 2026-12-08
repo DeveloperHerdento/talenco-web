@@ -77,12 +77,20 @@ body {
 }
 
 .text-gradient-brand {
-  background-image: linear-gradient(to bottom, var(--color-brand-orange), var(--color-brand-red));
+  background-image: linear-gradient(
+    to bottom,
+    var(--color-brand-orange),
+    var(--color-brand-red)
+  );
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
 }
 
 .btn-gradient-brand {
-  background-image: linear-gradient(to bottom, var(--color-brand-orange), var(--color-brand-red));
+  background-image: linear-gradient(
+    to bottom,
+    var(--color-brand-orange),
+    var(--color-brand-red)
+  );
 }

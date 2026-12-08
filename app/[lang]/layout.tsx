@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { SITE_URL } from "@/lib/constants/site";
-import { LOCALES, DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
+import {
+  LOCALES,
+  DEFAULT_LOCALE,
+  isLocale,
+  type Locale,
+} from "@/lib/i18n/locales";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { fontSans } from "@/lib/fonts";
 import "../globals.css";
@@ -41,7 +46,9 @@ export async function generateMetadata({
       siteName: "TalenCo",
       images: [{ url: "/assets/images/hero-bg.webp", alt: ogAlt }],
       locale: OG_LOCALE[lang],
-      alternateLocale: LOCALES.filter((l) => l !== lang).map((l) => OG_LOCALE[l]),
+      alternateLocale: LOCALES.filter((l) => l !== lang).map(
+        (l) => OG_LOCALE[l],
+      ),
       type: "website",
     },
     twitter: {
@@ -51,8 +58,8 @@ export async function generateMetadata({
       images: ["/assets/images/hero-bg.webp"],
     },
     verification: {
-      google: "3ji-lE_IqbeW5mTS9uIiuTbJ9P5QQTN9y7gTbS_Yc3I"
-    }
+      google: "3ji-lE_IqbeW5mTS9uIiuTbJ9P5QQTN9y7gTbS_Yc3I",
+    },
   };
 }
 
@@ -88,7 +95,9 @@ export default async function RootLayout({
       <body className="font-sans antialiased">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(organizationJsonLd),
+          }}
         />
         {children}
       </body>

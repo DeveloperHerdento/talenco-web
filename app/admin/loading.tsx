@@ -14,7 +14,10 @@ export default function AdminLoading() {
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="flex items-center gap-4 rounded-2xl border border-[#ececec] bg-white p-5 shadow-sm">
+            <div
+              key={i}
+              className="flex items-center gap-4 rounded-2xl border border-[#ececec] bg-white p-5 shadow-sm"
+            >
               <div className="size-11 shrink-0 animate-pulse rounded-xl bg-[#ececec]" />
               <div className="flex flex-col gap-2">
                 <div className="h-6 w-16 animate-pulse rounded bg-[#e5e7eb]" />

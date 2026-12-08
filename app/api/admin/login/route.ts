@@ -12,7 +12,10 @@ export async function POST(request: NextRequest) {
 
   const { success: allowed } = await adminLoginLimiter.limit(ip);
   if (!allowed) {
-    return Response.json({ error: "Too many attempts. Try again later." }, { status: 429 });
+    return Response.json(
+      { error: "Too many attempts. Try again later." },
+      { status: 429 },
+    );
   }
 
   let body: unknown;

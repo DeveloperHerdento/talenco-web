@@ -23,7 +23,7 @@ export const registerLimiter = make(
       redis: redis!,
       limiter: Ratelimit.slidingWindow(5, "1 h"),
       prefix: "rl:register",
-    })
+    }),
 );
 
 export const emailRegisterLimiter = make(
@@ -32,7 +32,7 @@ export const emailRegisterLimiter = make(
       redis: redis!,
       limiter: Ratelimit.fixedWindow(1, "24 h"),
       prefix: "rl:email-register",
-    })
+    }),
 );
 
 export const checkoutLimiter = make(
@@ -41,7 +41,7 @@ export const checkoutLimiter = make(
       redis: redis!,
       limiter: Ratelimit.slidingWindow(3, "1 h"),
       prefix: "rl:checkout",
-    })
+    }),
 );
 
 export const installmentCheckoutLimiter = make(
@@ -50,7 +50,7 @@ export const installmentCheckoutLimiter = make(
       redis: redis!,
       limiter: Ratelimit.slidingWindow(3, "1 h"),
       prefix: "rl:checkout-installment",
-    })
+    }),
 );
 
 // Tight window — brute-force protection on the single shared admin password.
@@ -60,7 +60,7 @@ export const adminLoginLimiter = make(
       redis: redis!,
       limiter: Ratelimit.slidingWindow(10, "1 h"),
       prefix: "rl:admin-login",
-    })
+    }),
 );
 
 export const statusLimiter = make(
@@ -69,7 +69,7 @@ export const statusLimiter = make(
       redis: redis!,
       limiter: Ratelimit.slidingWindow(30, "1 h"),
       prefix: "rl:status",
-    })
+    }),
 );
 
 // Applied only to requests that already failed the forward-signature check (see
@@ -81,5 +81,5 @@ export const webhookLimiter = make(
       redis: redis!,
       limiter: Ratelimit.slidingWindow(20, "1 m"),
       prefix: "rl:webhook",
-    })
+    }),
 );

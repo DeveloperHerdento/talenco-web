@@ -12,7 +12,13 @@ function getMapSrc(locale: Locale) {
   return `https://www.google.com/maps?q=${encodeURIComponent(CAMPUS_ADDRESS)}&hl=${locale}&output=embed`;
 }
 
-export function Location({ dict, locale }: { dict: Dictionary["location"]; locale: Locale }) {
+export function Location({
+  dict,
+  locale,
+}: {
+  dict: Dictionary["location"];
+  locale: Locale;
+}) {
   return (
     <section id="location" className="w-full py-14 md:py-18 lg:py-20">
       <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-12 px-4 md:gap-16 md:px-8">
@@ -31,11 +37,17 @@ export function Location({ dict, locale }: { dict: Dictionary["location"]; local
 
           <StaggerItem className="flex flex-col gap-5">
             <div>
-              <h3 className="text-xl font-semibold text-black md:text-2xl">{dict.campusName}</h3>
-              <p className="mt-1 text-sm text-[#0d5bc9] md:text-base">{dict.campusLocation}</p>
+              <h3 className="text-xl font-semibold text-black md:text-2xl">
+                {dict.campusName}
+              </h3>
+              <p className="mt-1 text-sm text-[#0d5bc9] md:text-base">
+                {dict.campusLocation}
+              </p>
             </div>
 
-            <p className="text-sm leading-relaxed text-black/60 md:text-base">{dict.body}</p>
+            <p className="text-sm leading-relaxed text-black/60 md:text-base">
+              {dict.body}
+            </p>
 
             <ul className="flex flex-col gap-3">
               {dict.highlights.map((item) => (
@@ -43,7 +55,9 @@ export function Location({ dict, locale }: { dict: Dictionary["location"]; local
                   <span className="btn-gradient-brand flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white">
                     ✓
                   </span>
-                  <span className="text-sm font-medium text-black md:text-base">{item}</span>
+                  <span className="text-sm font-medium text-black md:text-base">
+                    {item}
+                  </span>
                 </li>
               ))}
             </ul>

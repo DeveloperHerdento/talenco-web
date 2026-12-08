@@ -1,4 +1,10 @@
-import { ClipboardList, CreditCard, GraduationCap, PlaneLanding, type LucideIcon } from "lucide-react";
+import {
+  ClipboardList,
+  CreditCard,
+  GraduationCap,
+  PlaneLanding,
+  type LucideIcon,
+} from "lucide-react";
 
 export type TimelineStatus = "completed" | "active" | "upcoming";
 
@@ -48,7 +54,10 @@ export const TIMELINE: TimelineStep[] = [
   },
 ];
 
-export function getTimelineStatus(step: TimelineStep, now: Date = new Date()): TimelineStatus {
+export function getTimelineStatus(
+  step: TimelineStep,
+  now: Date = new Date(),
+): TimelineStatus {
   const start = new Date(`${step.start}T00:00:00`);
   const end = new Date(`${step.end}T23:59:59`);
   if (now > end) return "completed";

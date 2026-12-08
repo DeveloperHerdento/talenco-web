@@ -10,7 +10,10 @@ type ProgramCardProps = {
 export function ProgramCard({ program, item }: ProgramCardProps) {
   return (
     <article className="relative flex h-full w-full flex-col transition-transform duration-300 hover:scale-[1.03]">
-      <div className="flex h-full flex-col overflow-hidden" style={{ clipPath: "url(#program-card-clip)" }}>
+      <div
+        className="flex h-full flex-col overflow-hidden"
+        style={{ clipPath: "url(#program-card-clip)" }}
+      >
         <div className="relative h-72 w-full shrink-0">
           <Image
             src={program.image}
@@ -21,8 +24,12 @@ export function ProgramCard({ program, item }: ProgramCardProps) {
           />
         </div>
         <div className="flex flex-1 flex-col gap-2 bg-white p-5">
-          <h3 className="text-2xl font-semibold text-brand-blue">{item.title}</h3>
-          <p className="text-sm font-light leading-relaxed text-black">{item.description}</p>
+          <h3 className="text-2xl font-semibold text-brand-blue">
+            {item.title}
+          </h3>
+          <p className="text-sm font-light leading-relaxed text-black">
+            {item.description}
+          </p>
         </div>
       </div>
 

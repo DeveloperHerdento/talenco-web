@@ -20,7 +20,11 @@ export async function generateMetadata({
   };
 }
 
-export default async function PrivacyPage({ params }: { params: Promise<{ lang: string }> }) {
+export default async function PrivacyPage({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const dict = await getDictionary(lang);
@@ -43,7 +47,13 @@ export default async function PrivacyPage({ params }: { params: Promise<{ lang: 
   ];
 
   return (
-    <DocLayout dict={dict} locale={lang as Locale} title={p.title} meta={p.lastUpdated} navItems={PRIVACY_NAV}>
+    <DocLayout
+      dict={dict}
+      locale={lang as Locale}
+      title={p.title}
+      meta={p.lastUpdated}
+      navItems={PRIVACY_NAV}
+    >
       <DocSection id="collection" number="1" title={p.section1.title}>
         <p>{p.section1.text1}</p>
         <p>{p.section1.text2}</p>
@@ -53,7 +63,10 @@ export default async function PrivacyPage({ params }: { params: Promise<{ lang: 
         <p>{p.section2.intro}</p>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {THIRD_PARTIES.map(([name, desc]) => (
-            <div key={name} className="flex flex-col gap-1 rounded-xl border border-[#ececec] p-4 text-xs md:text-sm">
+            <div
+              key={name}
+              className="flex flex-col gap-1 rounded-xl border border-[#ececec] p-4 text-xs md:text-sm"
+            >
               <p className="font-semibold text-black">{name}</p>
               <p className="text-black/60">{desc}</p>
             </div>

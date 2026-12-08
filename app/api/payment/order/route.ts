@@ -16,7 +16,9 @@ export async function GET(request: NextRequest) {
     return Response.json({ error: "Too many requests" }, { status: 429 });
   }
 
-  const result = schema.safeParse({ token: request.nextUrl.searchParams.get("token") });
+  const result = schema.safeParse({
+    token: request.nextUrl.searchParams.get("token"),
+  });
   if (!result.success) {
     return Response.json({ error: "Invalid request" }, { status: 400 });
   }
@@ -35,7 +37,10 @@ export async function GET(request: NextRequest) {
     const order = await getOrder(reg.payment_order_id);
     return Response.json({ status: order.status });
   } catch (err) {
-    logger.error("Order status: payment service lookup failed", { orderId: reg.payment_order_id, error: String(err) });
+    logger.error("Order status: payment service lookup failed", {
+      orderId: reg.payment_order_id,
+      error: String(err),
+    });
     return Response.json({ error: "Lookup failed" }, { status: 502 });
   }
 }

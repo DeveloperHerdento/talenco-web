@@ -24,7 +24,9 @@ export function Pager({
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <p className="text-xs text-black/40">
-        {total === 0 ? `No ${itemLabel} to show` : `Showing ${rangeStart}–${rangeEnd} of ${total} ${itemLabel}`}
+        {total === 0
+          ? `No ${itemLabel} to show`
+          : `Showing ${rangeStart}–${rangeEnd} of ${total} ${itemLabel}`}
       </p>
 
       {pageCount > 1 && (

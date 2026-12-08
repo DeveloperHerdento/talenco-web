@@ -16,7 +16,9 @@ export async function GET(request: NextRequest) {
     return Response.json({ error: "Too many requests" }, { status: 429 });
   }
 
-  const result = schema.safeParse({ accessToken: request.nextUrl.searchParams.get("accessToken") });
+  const result = schema.safeParse({
+    accessToken: request.nextUrl.searchParams.get("accessToken"),
+  });
   if (!result.success) {
     return Response.json({ error: "Invalid request" }, { status: 400 });
   }

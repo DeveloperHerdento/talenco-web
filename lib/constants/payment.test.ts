@@ -43,7 +43,9 @@ describe("resolveInstallmentAmounts", () => {
   it("splits the total evenly across all installments", () => {
     const amounts = resolveInstallmentAmounts("online");
     expect(amounts).toHaveLength(INSTALLMENT_COUNT);
-    expect(amounts.reduce((sum, a) => sum + a, 0)).toBe(PROGRAM_FEES.online.amountIdr);
+    expect(amounts.reduce((sum, a) => sum + a, 0)).toBe(
+      PROGRAM_FEES.online.amountIdr,
+    );
   });
 
   it("folds any rounding remainder into the last installment", () => {
@@ -69,39 +71,56 @@ describe("resolveInstallmentAmounts", () => {
 describe("resolveDisplayInstallmentAmounts", () => {
   it("splits the JPY display total evenly and sums back to the full price", () => {
     const amounts = resolveDisplayInstallmentAmounts("online");
-    expect(amounts.reduce((sum, a) => sum + a, 0)).toBe(PROGRAM_FEES.online.amountJpy);
+    expect(amounts.reduce((sum, a) => sum + a, 0)).toBe(
+      PROGRAM_FEES.online.amountJpy,
+    );
   });
 });
 
 describe("resolveInstallmentSchedule", () => {
   it("returns null when less than the minimum days remain before the deadline", () => {
-    const tooClose = new Date(INSTALLMENT_PAYMENT_DEADLINE.getTime() - (INSTALLMENT_MIN_DAYS_REMAINING - 1) * 86_400_000);
+    const tooClose = new Date(
+      INSTALLMENT_PAYMENT_DEADLINE.getTime() -
+        (INSTALLMENT_MIN_DAYS_REMAINING - 1) * 86_400_000,
+    );
     expect(resolveInstallmentSchedule(tooClose)).toBeNull();
   });
 
   it("returns null once the deadline has already passed", () => {
-    const afterDeadline = new Date(INSTALLMENT_PAYMENT_DEADLINE.getTime() + 86_400_000);
+    const afterDeadline = new Date(
+      INSTALLMENT_PAYMENT_DEADLINE.getTime() + 86_400_000,
+    );
     expect(resolveInstallmentSchedule(afterDeadline)).toBeNull();
   });
 
   it("returns exactly INSTALLMENT_COUNT dues, numbered 1..N, when there's enough runway", () => {
-    const farEnough = new Date(INSTALLMENT_PAYMENT_DEADLINE.getTime() - 60 * 86_400_000);
+    const farEnough = new Date(
+      INSTALLMENT_PAYMENT_DEADLINE.getTime() - 60 * 86_400_000,
+    );
     const schedule = resolveInstallmentSchedule(farEnough);
     expect(schedule).not.toBeNull();
     expect(schedule!.map((d) => d.installmentNo)).toEqual([1, 2, 3, 4]);
   });
 
   it("always lands the last installment exactly on the deadline, never after it", () => {
-    const farEnough = new Date(INSTALLMENT_PAYMENT_DEADLINE.getTime() - 100 * 86_400_000);
+    const farEnough = new Date(
+      INSTALLMENT_PAYMENT_DEADLINE.getTime() - 100 * 86_400_000,
+    );
     const schedule = resolveInstallmentSchedule(farEnough)!;
-    expect(schedule[schedule.length - 1].dueDate.getTime()).toBe(INSTALLMENT_PAYMENT_DEADLINE.getTime());
+    expect(schedule[schedule.length - 1].dueDate.getTime()).toBe(
+      INSTALLMENT_PAYMENT_DEADLINE.getTime(),
+    );
   });
 
   it("produces dues in non-decreasing order", () => {
-    const farEnough = new Date(INSTALLMENT_PAYMENT_DEADLINE.getTime() - 45 * 86_400_000);
+    const farEnough = new Date(
+      INSTALLMENT_PAYMENT_DEADLINE.getTime() - 45 * 86_400_000,
+    );
     const schedule = resolveInstallmentSchedule(farEnough)!;
     for (let i = 1; i < schedule.length; i++) {
-      expect(schedule[i].dueDate.getTime()).toBeGreaterThanOrEqual(schedule[i - 1].dueDate.getTime());
+      expect(schedule[i].dueDate.getTime()).toBeGreaterThanOrEqual(
+        schedule[i - 1].dueDate.getTime(),
+      );
     }
   });
 });
