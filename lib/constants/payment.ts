@@ -10,7 +10,6 @@ export const XENDIT_CURRENCY = "IDR" as const;
 
 export type PaymentType = "full" | "installment";
 
-// Actual amount charged through Xendit (IDR) — server-side only, never rendered to the customer.
 export function resolveAmount(scheme: ProgramScheme): number {
   return PROGRAM_FEES[scheme].amountIdr;
 }
@@ -25,9 +24,15 @@ export function formatJpy(amount: number): string {
   return `¥${amount.toLocaleString("ja-JP")}`;
 }
 
+export function formatIdr(amount: number): string {
+  return `Rp ${amount.toLocaleString("id-ID")}`;
+}
+
 // ── Installment plan (fixed 4x, deadline-derived schedule) ─────────────────
 
 export const INSTALLMENT_COUNT = 4;
+
+export const INSTALLMENTS_ENABLED = false;
 
 // How many days before due_date the reminder email goes out.
 export const INSTALLMENT_REMINDER_DAYS_BEFORE = 3;

@@ -10,9 +10,13 @@ import { Spinner } from "@/components/ui/Spinner";
 import {
   PROGRAM_FEES,
   INSTALLMENT_COUNT,
+  INSTALLMENTS_ENABLED,
+  resolveAmount,
   resolveDisplayAmount,
   resolveDisplayInstallmentAmounts,
+  resolveInstallmentAmounts,
   resolveInstallmentSchedule,
+  formatIdr,
   formatJpy,
   type ProgramScheme,
   type PaymentType,
@@ -43,8 +47,16 @@ export function PaymentStep({ accessToken, locale, onPaid }: PaymentStepProps) {
   const fee = PROGRAM_FEES[scheme];
   const previewAmount = resolveDisplayAmount(scheme);
   const installmentAmounts = resolveDisplayInstallmentAmounts(scheme);
-  const installmentAvailable = resolveInstallmentSchedule() !== null;
+  const installmentAvailable = INSTALLMENTS_ENABLED && resolveInstallmentSchedule() !== null;
   const chargeAmount = paymentType === "installment" ? installmentAmounts[0] : previewAmount;
+  const chargeIdr = paymentType === "installment" ? resolveInstallmentAmounts(scheme)[0] : resolveAmount(scheme);
+  const idrNotice = (
+    <p className="px-1 text-xs text-black/45">
+      インドネシアルピアで {formatIdr(chargeIdr)}（約 {formatJpy(chargeAmount)}）が請求されます。カード発行会社が通貨を換算し、手数料を加算する場合があります。/
+      You will be charged {formatIdr(chargeIdr)} (≈ {formatJpy(chargeAmount)}) in Indonesian rupiah. Your card issuer may
+      convert the amount and add fees.
+    </p>
+  );
   const showSelection = phase === "idle" || phase === "starting";
 
   return (
@@ -140,6 +152,8 @@ export function PaymentStep({ accessToken, locale, onPaid }: PaymentStepProps) {
 
           <p className="px-1 text-xs text-black/45">表示金額はすべて税抜きです。/ All amounts shown are excluding tax.</p>
 
+          {idrNotice}
+
           <SecurityDisclaimer />
 
           {error && (
@@ -169,6 +183,8 @@ export function PaymentStep({ accessToken, locale, onPaid }: PaymentStepProps) {
             </span>
             <span className="font-semibold text-black">{formatJpy(chargeAmount)}</span>
           </div>
+
+          {idrNotice}
 
           <div className="relative min-h-30">
             <div ref={containerRef} className={phase === "submitting" || phase === "confirming" ? "invisible h-0 overflow-hidden" : ""} />

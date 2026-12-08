@@ -10,7 +10,22 @@ import {
   resolveInstallmentAmounts,
   resolveDisplayInstallmentAmounts,
   formatJpy,
+  formatIdr,
+  INSTALLMENTS_ENABLED,
 } from "./payment";
+
+describe("formatIdr", () => {
+  it("formats the IDR charge with Indonesian separators", () => {
+    expect(formatIdr(PROGRAM_FEES.online.amountIdr)).toBe("Rp 3.367.102");
+    expect(formatIdr(PROGRAM_FEES.onsite.amountIdr)).toBe("Rp 33.671.020");
+  });
+});
+
+describe("INSTALLMENTS_ENABLED", () => {
+  it("stays off while /api/payment/checkout only creates full-payment orders", () => {
+    expect(INSTALLMENTS_ENABLED).toBe(false);
+  });
+});
 
 describe("resolveAmount / resolveDisplayAmount", () => {
   it("returns the IDR charge amount for each scheme", () => {
