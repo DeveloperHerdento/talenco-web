@@ -33,12 +33,20 @@ export type Dictionary = {
     eyebrow: string;
     title: string;
     subtitle: string;
-    items: Record<"students" | "freshGrads" | "youngPros" | "enthusiasts", string>;
+    items: Record<
+      "students" | "freshGrads" | "youngPros" | "enthusiasts",
+      string
+    >;
   };
   programs: {
     eyebrow: string;
     items: Record<
-      "english" | "bipa" | "digitalMarketing" | "careerPrep" | "culture" | "weekendTrip",
+      | "english"
+      | "bipa"
+      | "digitalMarketing"
+      | "careerPrep"
+      | "culture"
+      | "weekendTrip",
       { title: string; description: string }
     >;
   };
@@ -74,7 +82,12 @@ export type Dictionary = {
     title: string;
     subtitle: string;
     items: Record<
-      "eligibility" | "englishLevel" | "fee" | "deadline" | "format" | "certificate",
+      | "eligibility"
+      | "englishLevel"
+      | "fee"
+      | "deadline"
+      | "format"
+      | "certificate",
       { question: string; answer: string }
     >;
   };
@@ -188,7 +201,12 @@ export type Dictionary = {
         tableHeaders: [string, string, string];
       };
       digitalMarketing: { alt: string; title: string; paragraph: string };
-      careerPrep: { alt: string; title: string; paragraph: string; individualChallengeTitle: string };
+      careerPrep: {
+        alt: string;
+        title: string;
+        paragraph: string;
+        individualChallengeTitle: string;
+      };
       culture: { alt: string; title: string; paragraph: string };
     };
     contact: {
@@ -230,7 +248,13 @@ export type Dictionary = {
         tncDesc: string;
       };
       section1: { title: string; intro: string };
-      section2: { title: string; intro: string; bullet1: string; bullet2: string; bullet3: string };
+      section2: {
+        title: string;
+        intro: string;
+        bullet1: string;
+        bullet2: string;
+        bullet3: string;
+      };
       section3: {
         title: string;
         item1: string;

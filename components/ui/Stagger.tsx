@@ -44,7 +44,12 @@ export function Stagger({
   );
 }
 
-export function StaggerItem({ children, className, duration = 0.85, id }: StaggerItemProps) {
+export function StaggerItem({
+  children,
+  className,
+  duration = 0.85,
+  id,
+}: StaggerItemProps) {
   const itemVariants: Variants = {
     hidden: { opacity: 0, y: FADE_UP_OFFSET },
     visible: { opacity: 1, y: 0, transition: { duration, ease: FADE_UP_EASE } },

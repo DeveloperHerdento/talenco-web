@@ -9,11 +9,22 @@ type DocHeroProps = {
   image?: string;
 };
 
-export function DocHero({ title, meta, image = "/assets/images/about-img-1.webp" }: DocHeroProps) {
+export function DocHero({
+  title,
+  meta,
+  image = "/assets/images/about-img-1.webp",
+}: DocHeroProps) {
   return (
     <section className="relative flex min-h-[320px] w-full items-end overflow-hidden pt-28 pb-14 md:min-h-[380px] md:pt-40 md:pb-16">
       <div className="absolute inset-2 overflow-hidden rounded-[20px] md:inset-3">
-        <Image src={image} alt="" fill priority className="object-cover object-center" sizes="100vw" />
+        <Image
+          src={image}
+          alt=""
+          fill
+          priority
+          className="object-cover object-center"
+          sizes="100vw"
+        />
         <div
           className="absolute inset-0"
           style={{

@@ -5,7 +5,12 @@ import { env } from "@/lib/env";
 import { resend } from "@/lib/resend";
 import { htmlEscape } from "@/lib/html";
 import { logger } from "@/lib/logger";
-import { emailLogoHeader, emailLogoAttachment, emailLineGroupInvite, emailLineGroupAttachment } from "@/lib/emails/layout";
+import {
+  emailLogoHeader,
+  emailLogoAttachment,
+  emailLineGroupInvite,
+  emailLineGroupAttachment,
+} from "@/lib/emails/layout";
 
 export function sendPaidEmail(to: string, fullName: string, statusUrl: string) {
   const safeName = htmlEscape(fullName);
@@ -36,6 +41,10 @@ export function sendPaidEmail(to: string, fullName: string, statusUrl: string) {
         </div>
       `,
       })
-      .catch((err: unknown) => logger.error("Resend: payment confirmation email failed", { error: String(err) }))
+      .catch((err: unknown) =>
+        logger.error("Resend: payment confirmation email failed", {
+          error: String(err),
+        }),
+      ),
   );
 }

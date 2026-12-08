@@ -1,8 +1,16 @@
 "use client";
 
-import { ButtonHTMLAttributes, CSSProperties, MouseEvent, ReactNode, useRef, useState } from "react";
+import {
+  ButtonHTMLAttributes,
+  CSSProperties,
+  MouseEvent,
+  ReactNode,
+  useRef,
+  useState,
+} from "react";
 
-type Variant = "primary" | "secondary" | "outline" | "outlineLight" | "line" | "whatsapp";
+type Variant =
+  "primary" | "secondary" | "outline" | "outlineLight" | "line" | "whatsapp";
 type Size = "md" | "lg";
 
 type BaseProps = {
@@ -56,7 +64,10 @@ type ConflictingHandlers =
   | "onAnimationIteration";
 
 type ButtonProps = BaseProps &
-  Omit<ButtonHTMLAttributes<HTMLButtonElement>, ConflictingHandlers | "onClick"> & {
+  Omit<
+    ButtonHTMLAttributes<HTMLButtonElement>,
+    ConflictingHandlers | "onClick"
+  > & {
     href?: string;
     target?: string;
     rel?: string;

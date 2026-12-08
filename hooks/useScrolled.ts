@@ -21,7 +21,10 @@ type ScrollState = {
 };
 
 export function useScrollVisibility(threshold = 8) {
-  const [state, setState] = useState<ScrollState>({ scrolled: false, hidden: false });
+  const [state, setState] = useState<ScrollState>({
+    scrolled: false,
+    hidden: false,
+  });
 
   useEffect(() => {
     let lastY = window.scrollY;
@@ -33,7 +36,8 @@ export function useScrollVisibility(threshold = 8) {
       const goingUp = y < lastY - 4;
 
       setState((prev) => {
-        const hidden = y > 160 && goingDown ? true : goingUp ? false : prev.hidden;
+        const hidden =
+          y > 160 && goingDown ? true : goingUp ? false : prev.hidden;
         return { scrolled, hidden: scrolled ? hidden : false };
       });
 

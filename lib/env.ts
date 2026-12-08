@@ -15,7 +15,10 @@ const REQUIRED_SERVER = [
   "PAYMENT_WEBHOOK_SECRET",
 ] as const;
 
-const REQUIRED_PUBLIC = ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_APP_URL"] as const;
+const REQUIRED_PUBLIC = [
+  "NEXT_PUBLIC_SUPABASE_URL",
+  "NEXT_PUBLIC_APP_URL",
+] as const;
 
 for (const key of [...REQUIRED_SERVER, ...REQUIRED_PUBLIC]) {
   if (!process.env[key]) {

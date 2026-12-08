@@ -6,7 +6,12 @@ import { resend } from "@/lib/resend";
 import { htmlEscape } from "@/lib/html";
 import { logger } from "@/lib/logger";
 import { formatJpy } from "@/lib/constants/payment";
-import { emailLogoHeader, emailLogoAttachment, emailLineGroupInvite, emailLineGroupAttachment } from "@/lib/emails/layout";
+import {
+  emailLogoHeader,
+  emailLogoAttachment,
+  emailLineGroupInvite,
+  emailLineGroupAttachment,
+} from "@/lib/emails/layout";
 
 export function sendInstallmentReminderEmail(
   to: string,
@@ -14,7 +19,7 @@ export function sendInstallmentReminderEmail(
   installmentNo: number,
   amountJpy: number,
   dueDate: string,
-  statusUrl: string
+  statusUrl: string,
 ) {
   const safeName = htmlEscape(fullName);
   after(() =>
@@ -42,7 +47,11 @@ export function sendInstallmentReminderEmail(
         </div>
       `,
       })
-      .catch((err: unknown) => logger.error("Resend: installment reminder email failed", { error: String(err) }))
+      .catch((err: unknown) =>
+        logger.error("Resend: installment reminder email failed", {
+          error: String(err),
+        }),
+      ),
   );
 }
 
@@ -51,7 +60,7 @@ export function sendInstallmentPaidEmail(
   fullName: string,
   installmentNo: number,
   remaining: number,
-  statusUrl: string
+  statusUrl: string,
 ) {
   const safeName = htmlEscape(fullName);
   after(() =>
@@ -60,7 +69,10 @@ export function sendInstallmentPaidEmail(
         from: `TalenCo <${env.resendFromEmail}>`,
         to,
         subject: `【TalenCo】分割払い ${installmentNo}回目のお支払いを確認しました / Installment ${installmentNo} Received`,
-        attachments: remaining > 0 ? [emailLogoAttachment] : [emailLogoAttachment, emailLineGroupAttachment],
+        attachments:
+          remaining > 0
+            ? [emailLogoAttachment]
+            : [emailLogoAttachment, emailLineGroupAttachment],
         html: `
         <div style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:24px">
           ${emailLogoHeader()}
@@ -83,18 +95,27 @@ export function sendInstallmentPaidEmail(
         </div>
       `,
       })
-      .catch((err: unknown) => logger.error("Resend: installment confirmation email failed", { error: String(err) }))
+      .catch((err: unknown) =>
+        logger.error("Resend: installment confirmation email failed", {
+          error: String(err),
+        }),
+      ),
   );
 }
 
-export function sendInstallmentFailedEmail(to: string, fullName: string, statusUrl: string) {
+export function sendInstallmentFailedEmail(
+  to: string,
+  fullName: string,
+  statusUrl: string,
+) {
   const safeName = htmlEscape(fullName);
   after(() =>
     resend.emails
       .send({
         from: `TalenCo <${env.resendFromEmail}>`,
         to,
-        subject: "【TalenCo】分割払いのお支払いに失敗しました / Installment Payment Failed",
+        subject:
+          "【TalenCo】分割払いのお支払いに失敗しました / Installment Payment Failed",
         attachments: [emailLogoAttachment],
         html: `
         <div style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:24px">
@@ -111,6 +132,10 @@ export function sendInstallmentFailedEmail(to: string, fullName: string, statusU
         </div>
       `,
       })
-      .catch((err: unknown) => logger.error("Resend: installment failure email failed", { error: String(err) }))
+      .catch((err: unknown) =>
+        logger.error("Resend: installment failure email failed", {
+          error: String(err),
+        }),
+      ),
   );
 }

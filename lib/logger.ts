@@ -1,6 +1,10 @@
 type Fields = Record<string, unknown>;
 
-function emit(level: "info" | "warn" | "error", message: string, fields?: Fields) {
+function emit(
+  level: "info" | "warn" | "error",
+  message: string,
+  fields?: Fields,
+) {
   const line = { level, message, ...fields, time: new Date().toISOString() };
   if (level === "error") console.error(JSON.stringify(line));
   else if (level === "warn") console.warn(JSON.stringify(line));

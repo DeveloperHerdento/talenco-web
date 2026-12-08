@@ -34,7 +34,9 @@ export function TableSkeletonRows({ rowCount, cells }: Props) {
                 } ${cell.rounded ?? "rounded"}`}
               />
               {cell.secondaryWidth && (
-                <div className={`h-2.5 animate-pulse rounded bg-[#f0f0f0] ${cell.secondaryWidth}`} />
+                <div
+                  className={`h-2.5 animate-pulse rounded bg-[#f0f0f0] ${cell.secondaryWidth}`}
+                />
               )}
             </td>
           ))}

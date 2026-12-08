@@ -36,11 +36,15 @@ export function InquiriesTable({ rows, search, onSearchChange }: Props) {
     const q = search.trim().toLowerCase();
     if (!q) return rows;
     return rows.filter(
-      (r) => r.full_name.toLowerCase().includes(q) || r.email.toLowerCase().includes(q) || r.phone.toLowerCase().includes(q)
+      (r) =>
+        r.full_name.toLowerCase().includes(q) ||
+        r.email.toLowerCase().includes(q) ||
+        r.phone.toLowerCase().includes(q),
     );
   }, [rows, search]);
 
-  const { page, setPage, pageCount, paginated, rangeStart, rangeEnd } = usePaginatedList(filtered, PAGE_SIZE);
+  const { page, setPage, pageCount, paginated, rangeStart, rangeEnd } =
+    usePaginatedList(filtered, PAGE_SIZE);
 
   return (
     <div className="flex flex-col gap-4">
@@ -82,27 +86,44 @@ export function InquiriesTable({ rows, search, onSearchChange }: Props) {
                 ]}
               />
             ) : paginated.length === 0 ? (
-              <EmptyTableRow colSpan={7} message="No inquiries match this search." />
+              <EmptyTableRow
+                colSpan={7}
+                message="No inquiries match this search."
+              />
             ) : (
               paginated.map((r) => (
-                <tr key={r.id} className="border-b border-[#f2f2f2] last:border-0">
+                <tr
+                  key={r.id}
+                  className="border-b border-[#f2f2f2] last:border-0"
+                >
                   <td className="px-4 py-3">
                     <div className="font-medium text-black">{r.full_name}</div>
                     <div className="text-xs text-black/45">{r.email}</div>
                   </td>
-                  <td className="px-4 py-3 whitespace-nowrap text-black/70">{r.phone || "—"}</td>
-                  <td className="px-4 py-3 whitespace-nowrap text-black/70">{r.line_id || "—"}</td>
+                  <td className="px-4 py-3 whitespace-nowrap text-black/70">
+                    {r.phone || "—"}
+                  </td>
+                  <td className="px-4 py-3 whitespace-nowrap text-black/70">
+                    {r.line_id || "—"}
+                  </td>
                   <td className="px-4 py-3 text-black/70">
                     {r.university || "—"}
                     {r.major ? ` / ${r.major}` : ""}
                   </td>
-                  <td className="px-4 py-3 text-black/70">{r.english_level || "—"}</td>
+                  <td className="px-4 py-3 text-black/70">
+                    {r.english_level || "—"}
+                  </td>
                   <td className="px-4 py-3 max-w-64 text-black/70">
-                    <span className="line-clamp-2" title={r.career_goal || undefined}>
+                    <span
+                      className="line-clamp-2"
+                      title={r.career_goal || undefined}
+                    >
                       {r.career_goal || "—"}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-nowrap text-black/50">{new Date(r.created_at).toISOString().slice(0, 10)}</td>
+                  <td className="px-4 py-3 text-nowrap text-black/50">
+                    {new Date(r.created_at).toISOString().slice(0, 10)}
+                  </td>
                 </tr>
               ))
             )}

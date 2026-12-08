@@ -7,8 +7,12 @@ const LOGO_CONTENT_ID = "talenco-logo";
 const LINE_QR_CONTENT_ID = "line-group-qr";
 const LINE_GROUP_URL = "https://line.me/ti/g/BKT7KGVsWJ";
 
-const logoBuffer = readFileSync(join(process.cwd(), "public/assets/logo-talenco.png"));
-const lineQrBuffer = readFileSync(join(process.cwd(), "public/assets/line-group-qr.png"));
+const logoBuffer = readFileSync(
+  join(process.cwd(), "public/assets/logo-talenco.png"),
+);
+const lineQrBuffer = readFileSync(
+  join(process.cwd(), "public/assets/line-group-qr.png"),
+);
 
 export function emailLogoHeader(): string {
   return `<img src="cid:${LOGO_CONTENT_ID}" alt="TalenCo" width="38" height="40" style="display:block;margin-bottom:16px" />`;

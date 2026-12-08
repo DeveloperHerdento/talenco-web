@@ -18,14 +18,14 @@ npm run dev                   # http://127.0.0.1:3000
 
 ## Common tasks
 
-| Task | Command |
-|---|---|
-| Run locally | `npm run dev` |
-| Lint | `npm run lint` |
-| Format | `npm run format` (CI runs `npm run format:check`) |
-| Typecheck | `npm run typecheck` |
-| Test | `npm test` |
-| Build | `npm run build` |
+| Task        | Command                                           |
+| ----------- | ------------------------------------------------- |
+| Run locally | `npm run dev`                                     |
+| Lint        | `npm run lint`                                    |
+| Format      | `npm run format` (CI runs `npm run format:check`) |
+| Typecheck   | `npm run typecheck`                               |
+| Test        | `npm test`                                        |
+| Build       | `npm run build`                                   |
 
 > Next.js 16 has breaking changes compared with older versions (e.g. `proxy.ts` replaces `middleware.ts`).
 > Check the docs bundled in `node_modules/next/dist/docs/` before changing framework-level code.
@@ -47,17 +47,17 @@ On a server use `docker-compose.yml` (`IMAGE`, `PORT` and every key from `.env.e
 
 ## Tech Stack
 
-| Layer | Technology |
-|---|---|
-| Framework | Next.js 16 (App Router), React 19 |
-| Styling | Tailwind CSS v4 |
-| Database | Supabase (Postgres + service-role client) |
-| Payments | Xendit **Sessions API** (`mode: COMPONENTS`, embedded card form) |
-| Email | Resend |
-| Bot protection | Cloudflare Turnstile |
-| Rate limiting | Upstash Redis (no-op in local dev — see `lib/ratelimit.ts`) |
-| i18n | Custom dictionary lookup (`lib/i18n/`), ja/en, locale in the URL path |
-| Deployment | Netlify (current); Docker image + compose also available (`docs/DEPLOYMENT.md`) |
+| Layer          | Technology                                                                      |
+| -------------- | ------------------------------------------------------------------------------- |
+| Framework      | Next.js 16 (App Router), React 19                                               |
+| Styling        | Tailwind CSS v4                                                                 |
+| Database       | Supabase (Postgres + service-role client)                                       |
+| Payments       | Xendit **Sessions API** (`mode: COMPONENTS`, embedded card form)                |
+| Email          | Resend                                                                          |
+| Bot protection | Cloudflare Turnstile                                                            |
+| Rate limiting  | Upstash Redis (no-op in local dev — see `lib/ratelimit.ts`)                     |
+| i18n           | Custom dictionary lookup (`lib/i18n/`), ja/en, locale in the URL path           |
+| Deployment     | Netlify (current); Docker image + compose also available (`docs/DEPLOYMENT.md`) |
 
 ## Project Structure
 
@@ -197,18 +197,18 @@ Full architecture, every security decision, and why each one was made:
 
 ## Other Docs
 
-| Doc | What it's for |
-|---|---|
-| `docs/payment.md` | Xendit payment architecture, security decisions, known gaps |
-| `docs/testing-payment.md` | Step-by-step checklist to run the payment flow end-to-end, incl. the DB migration SQL |
-| `docs/DEPLOYMENT.md` | Docker deployment (build, run, verify, rollback) |
-| `docs/deployment-netlify.md` | Netlify launch checklist, in order (current hosting) |
-| `docs/env-troubleshooting.md` | Every env var, what it's for, and symptom → cause → fix |
-| `docs/database-migration.md` | Full Supabase schema reference (SQL applied by hand in the SQL Editor) |
-| `docs/developer-documentation.md` | Project hand-over document (scope, architecture, status) |
-| `docs/notes/` | Local working notes, git-ignored (plans, archived drafts) |
-| `docs/adr/` | Architecture decision records (copy `0000-template.md`) |
-| `docs/learn.md` | Deep-dive teaching guide — Next.js concepts + how this specific codebase works |
+| Doc                               | What it's for                                                                         |
+| --------------------------------- | ------------------------------------------------------------------------------------- |
+| `docs/payment.md`                 | Xendit payment architecture, security decisions, known gaps                           |
+| `docs/testing-payment.md`         | Step-by-step checklist to run the payment flow end-to-end, incl. the DB migration SQL |
+| `docs/DEPLOYMENT.md`              | Docker deployment (build, run, verify, rollback)                                      |
+| `docs/deployment-netlify.md`      | Netlify launch checklist, in order (current hosting)                                  |
+| `docs/env-troubleshooting.md`     | Every env var, what it's for, and symptom → cause → fix                               |
+| `docs/database-migration.md`      | Full Supabase schema reference (SQL applied by hand in the SQL Editor)                |
+| `docs/developer-documentation.md` | Project hand-over document (scope, architecture, status)                              |
+| `docs/notes/`                     | Local working notes, git-ignored (plans, archived drafts)                             |
+| `docs/adr/`                       | Architecture decision records (copy `0000-template.md`)                               |
+| `docs/learn.md`                   | Deep-dive teaching guide — Next.js concepts + how this specific codebase works        |
 
 ## Contributing
 

@@ -21,7 +21,9 @@ export function FieldWrap({
     <div className="space-y-1.5">
       <label className="block text-sm font-semibold text-black">
         {label}
-        {sublabel && <span className="ml-1 font-normal text-black/50">/ {sublabel}</span>}
+        {sublabel && (
+          <span className="ml-1 font-normal text-black/50">/ {sublabel}</span>
+        )}
         {required && <span className="ml-1 text-brand-red">*</span>}
       </label>
       {children}
@@ -53,7 +55,9 @@ export function TextInput({
       placeholder={placeholder}
       maxLength={maxLength}
       className={`w-full rounded-lg border px-4 py-3 text-sm text-black outline-none transition-colors ${
-        error ? "border-brand-red focus:border-brand-red" : "border-[#e0e0e0] focus:border-brand-blue"
+        error
+          ? "border-brand-red focus:border-brand-red"
+          : "border-[#e0e0e0] focus:border-brand-blue"
       }`}
     />
   );
@@ -85,7 +89,8 @@ export function Select({
   useEffect(() => {
     if (!open) return;
     const onPointerDown = (e: PointerEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+      if (rootRef.current && !rootRef.current.contains(e.target as Node))
+        setOpen(false);
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
@@ -106,7 +111,9 @@ export function Select({
         aria-haspopup="listbox"
         aria-expanded={open}
         className={`flex w-full items-center gap-3 rounded-lg border bg-white py-3 pr-4 pl-4 text-left text-sm outline-none transition-colors ${
-          error ? "border-brand-red focus:border-brand-red" : "border-[#e0e0e0] focus:border-brand-blue"
+          error
+            ? "border-brand-red focus:border-brand-red"
+            : "border-[#e0e0e0] focus:border-brand-blue"
         } ${value ? "text-black" : "text-black/40"}`}
       >
         <ChevronDown
@@ -136,7 +143,9 @@ export function Select({
                     setOpen(false);
                   }}
                   className={`w-full rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${
-                    value === o ? "bg-brand-blue/10 text-brand-blue" : "text-black/70 hover:bg-black/5"
+                    value === o
+                      ? "bg-brand-blue/10 text-brand-blue"
+                      : "text-black/70 hover:bg-black/5"
                   }`}
                 >
                   {o}
@@ -169,7 +178,9 @@ export function RadioGroup({
         <label
           key={o}
           className={`flex cursor-pointer items-center gap-3 rounded-lg border px-4 py-3 transition-colors ${
-            value === o ? "border-brand-blue bg-[#eaf3ff]" : "border-[#e0e0e0] hover:border-black/20"
+            value === o
+              ? "border-brand-blue bg-[#eaf3ff]"
+              : "border-[#e0e0e0] hover:border-black/20"
           }`}
         >
           <input
@@ -205,7 +216,9 @@ export function CheckboxGroup({
         <label
           key={o}
           className={`flex cursor-pointer items-start gap-3 rounded-lg border px-4 py-3 transition-colors ${
-            values.includes(o) ? "border-brand-blue bg-[#eaf3ff]" : "border-[#e0e0e0] hover:border-black/20"
+            values.includes(o)
+              ? "border-brand-blue bg-[#eaf3ff]"
+              : "border-[#e0e0e0] hover:border-black/20"
           }`}
         >
           <input

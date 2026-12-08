@@ -7,7 +7,7 @@ export class XenditApiError extends Error {
   constructor(
     message: string,
     public status: number,
-    public body: unknown
+    public body: unknown,
   ) {
     super(message);
     this.name = "XenditApiError";
@@ -39,7 +39,9 @@ type ChargeInstallmentParams = {
   paymentTokenId: string;
 };
 
-export async function chargeInstallmentToken(params: ChargeInstallmentParams): Promise<InstallmentChargeResult> {
+export async function chargeInstallmentToken(
+  params: ChargeInstallmentParams,
+): Promise<InstallmentChargeResult> {
   const res = await fetch(`${XENDIT_API_BASE}/v3/payment_requests`, {
     method: "POST",
     headers: paymentsApiHeaders(),
@@ -62,7 +64,11 @@ export async function chargeInstallmentToken(params: ChargeInstallmentParams): P
   const body = await res.json();
 
   if (!res.ok) {
-    throw new XenditApiError(body?.message ?? "Xendit installment charge failed", res.status, body);
+    throw new XenditApiError(
+      body?.message ?? "Xendit installment charge failed",
+      res.status,
+      body,
+    );
   }
 
   return {

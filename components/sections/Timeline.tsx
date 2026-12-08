@@ -4,7 +4,11 @@ import { motion, type Variants } from "motion/react";
 import type { LucideIcon } from "lucide-react";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
-import { TIMELINE, getTimelineStatus, type TimelineStatus } from "@/lib/constants/timeline";
+import {
+  TIMELINE,
+  getTimelineStatus,
+  type TimelineStatus,
+} from "@/lib/constants/timeline";
 import type { Dictionary } from "@/lib/i18n/dictionary";
 import type { Locale } from "@/lib/i18n/locales";
 
@@ -15,15 +19,30 @@ const groupVariants: Variants = {
 
 const lineVariants: Variants = {
   hidden: { scaleX: 0, scaleY: 0 },
-  visible: { scaleX: 1, scaleY: 1, transition: { duration: 0.9, ease: [0.16, 1, 0.3, 1] } },
+  visible: {
+    scaleX: 1,
+    scaleY: 1,
+    transition: { duration: 0.9, ease: [0.16, 1, 0.3, 1] },
+  },
 };
 
 const itemVariants: Variants = {
   hidden: { opacity: 0, scale: 0.94, y: 12 },
-  visible: { opacity: 1, scale: 1, y: 0, transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] } },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    y: 0,
+    transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] },
+  },
 };
 
-function StatusIcon({ status, icon: Icon }: { status: TimelineStatus; icon: LucideIcon }) {
+function StatusIcon({
+  status,
+  icon: Icon,
+}: {
+  status: TimelineStatus;
+  icon: LucideIcon;
+}) {
   if (status === "upcoming") {
     return (
       <span className="relative z-10 flex size-16 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#e0e0e0] bg-white text-black/50 md:size-20">
@@ -60,14 +79,24 @@ function Connector({ completed }: { completed: boolean }) {
   );
 }
 
-export function Timeline({ dict, locale }: { dict: Dictionary["timeline"]; locale: Locale }) {
+export function Timeline({
+  dict,
+  locale,
+}: {
+  dict: Dictionary["timeline"];
+  locale: Locale;
+}) {
   const statuses = TIMELINE.map((step) => getTimelineStatus(step));
 
   return (
     <section id="schedule" className="w-full py-14 md:py-18 lg:py-20">
       <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-14 px-4 md:gap-20 md:px-8">
         <Reveal className="flex flex-col items-center gap-5 text-center">
-          <SectionHeading eyebrow={dict.eyebrow} title={dict.title} align="center" />
+          <SectionHeading
+            eyebrow={dict.eyebrow}
+            title={dict.title}
+            align="center"
+          />
         </Reveal>
 
         <motion.div
@@ -94,7 +123,9 @@ export function Timeline({ dict, locale }: { dict: Dictionary["timeline"]; local
                   >
                     {locale === "ja" ? step.dateJa : step.date}
                   </p>
-                  <p className="text-sm font-medium text-black/70">{dict.items[step.key]}</p>
+                  <p className="text-sm font-medium text-black/70">
+                    {dict.items[step.key]}
+                  </p>
                   {status === "active" && (
                     <span className="text-brand-orange text-[11px] font-semibold tracking-wide uppercase">
                       {dict.inProgress}

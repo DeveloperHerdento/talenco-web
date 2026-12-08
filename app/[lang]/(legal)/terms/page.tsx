@@ -20,7 +20,11 @@ export async function generateMetadata({
   };
 }
 
-export default async function TermsPage({ params }: { params: Promise<{ lang: string }> }) {
+export default async function TermsPage({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const dict = await getDictionary(lang);
@@ -47,7 +51,13 @@ export default async function TermsPage({ params }: { params: Promise<{ lang: st
   ];
 
   return (
-    <DocLayout dict={dict} locale={lang as Locale} title={t.title} meta={t.lastUpdated} navItems={TERMS_NAV}>
+    <DocLayout
+      dict={dict}
+      locale={lang as Locale}
+      title={t.title}
+      meta={t.lastUpdated}
+      navItems={TERMS_NAV}
+    >
       <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-800 md:text-sm">
         {t.banner}
       </div>
@@ -56,7 +66,10 @@ export default async function TermsPage({ params }: { params: Promise<{ lang: st
         <p>{t.section1.intro}</p>
         <div className="flex flex-col gap-2">
           {DEFINITIONS.map(([term, desc]) => (
-            <div key={term} className="rounded-xl bg-[#f7f9fc] p-4 text-xs md:text-sm">
+            <div
+              key={term}
+              className="rounded-xl bg-[#f7f9fc] p-4 text-xs md:text-sm"
+            >
               <p className="font-semibold text-black">{term}</p>
               <p className="mt-1 text-black/60">{desc}</p>
             </div>
@@ -75,12 +88,21 @@ export default async function TermsPage({ params }: { params: Promise<{ lang: st
 
       <DocSection id="registration" number="3" title={t.section3.title}>
         <ul className="flex flex-col gap-2">
-          <li className="rounded-xl bg-[#f7f9fc] p-4 text-xs md:text-sm">{t.section3.item1}</li>
-          <li className="rounded-xl bg-[#f7f9fc] p-4 text-xs md:text-sm">{t.section3.item2}</li>
-          <li className="rounded-xl bg-[#f7f9fc] p-4 text-xs md:text-sm">{t.section3.item3}</li>
+          <li className="rounded-xl bg-[#f7f9fc] p-4 text-xs md:text-sm">
+            {t.section3.item1}
+          </li>
+          <li className="rounded-xl bg-[#f7f9fc] p-4 text-xs md:text-sm">
+            {t.section3.item2}
+          </li>
+          <li className="rounded-xl bg-[#f7f9fc] p-4 text-xs md:text-sm">
+            {t.section3.item3}
+          </li>
           <li className="rounded-xl border border-brand-blue bg-[#eaf3ff] p-4 text-xs md:text-sm">
             {t.section3.privacyPrefix}{" "}
-            <a href={`/${lang}/privacy`} className="text-brand-blue hover:underline">
+            <a
+              href={`/${lang}/privacy`}
+              className="text-brand-blue hover:underline"
+            >
               {t.section3.privacyLinkLabel}
             </a>
             {t.section3.privacySuffix}
@@ -89,9 +111,13 @@ export default async function TermsPage({ params }: { params: Promise<{ lang: st
       </DocSection>
 
       <DocSection id="account-security" number="4" title={t.section4.title}>
-        <p className="font-semibold text-black">{t.section4.accountSecurityLabel}</p>
+        <p className="font-semibold text-black">
+          {t.section4.accountSecurityLabel}
+        </p>
         <p>{t.section4.accountSecurityText}</p>
-        <p className="font-semibold text-black">{t.section4.dataAccuracyLabel}</p>
+        <p className="font-semibold text-black">
+          {t.section4.dataAccuracyLabel}
+        </p>
         <p>{t.section4.dataAccuracyText}</p>
         <p className="font-semibold text-black">{t.section4.cyberLabel}</p>
         <p>{t.section4.cyberText}</p>
@@ -100,15 +126,21 @@ export default async function TermsPage({ params }: { params: Promise<{ lang: st
       <DocSection id="payment" number="5" title={t.section5.title}>
         <p>{t.section5.intro}</p>
         <div className="rounded-xl bg-[#f7f9fc] p-4 text-xs md:text-sm">
-          <p className="mb-1 font-semibold text-black">{t.section5.bankingLabel}</p>
+          <p className="mb-1 font-semibold text-black">
+            {t.section5.bankingLabel}
+          </p>
           <p className="text-black/60">{t.section5.bankingText}</p>
         </div>
         <div className="rounded-xl bg-[#f7f9fc] p-4 text-xs md:text-sm">
-          <p className="mb-1 font-semibold text-black">{t.section5.liabilityLabel}</p>
+          <p className="mb-1 font-semibold text-black">
+            {t.section5.liabilityLabel}
+          </p>
           <p className="text-black/60">{t.section5.liabilityText}</p>
         </div>
         <div className="rounded-xl border border-brand-blue bg-[#eaf3ff] p-4 text-xs md:text-sm">
-          <p className="mb-1 font-semibold text-brand-blue">{t.section5.finalLabel}</p>
+          <p className="mb-1 font-semibold text-brand-blue">
+            {t.section5.finalLabel}
+          </p>
           <p className="text-black/70">{t.section5.finalText}</p>
         </div>
       </DocSection>

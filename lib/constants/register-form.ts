@@ -86,7 +86,8 @@ export const NEXT_OPTIONS = [
   {
     value: "info",
     label: "まだ興味があるのですが、詳細な情報をいただきたいです。",
-    sublabel: "I am still interested and would like to receive more information.",
+    sublabel:
+      "I am still interested and would like to receive more information.",
   },
   {
     value: "payment",

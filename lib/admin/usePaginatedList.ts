@@ -11,5 +11,12 @@ export function usePaginatedList<T>(items: T[], pageSize: number) {
   const rangeStart = items.length === 0 ? 0 : start + 1;
   const rangeEnd = Math.min(start + pageSize, items.length);
 
-  return { page: currentPage, setPage, pageCount, paginated, rangeStart, rangeEnd };
+  return {
+    page: currentPage,
+    setPage,
+    pageCount,
+    paginated,
+    rangeStart,
+    rangeEnd,
+  };
 }

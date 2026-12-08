@@ -11,10 +11,17 @@ export async function CourseCurriculum({ locale }: { locale: Locale }) {
   const dict = await getDictionary(locale);
 
   return (
-    <div id="curriculum" className="flex flex-col gap-16 scroll-mt-44 lg:scroll-mt-32">
+    <div
+      id="curriculum"
+      className="flex flex-col gap-16 scroll-mt-44 lg:scroll-mt-32"
+    >
       <Reveal>
-        <h2 className="text-2xl font-bold text-black md:text-3xl">{dict.course.curriculum.heading}</h2>
-        <p className="mt-2 text-sm text-black/60 md:text-base">{dict.course.curriculum.subtitle}</p>
+        <h2 className="text-2xl font-bold text-black md:text-3xl">
+          {dict.course.curriculum.heading}
+        </h2>
+        <p className="mt-2 text-sm text-black/60 md:text-base">
+          {dict.course.curriculum.subtitle}
+        </p>
       </Reveal>
 
       <BusinessEnglishCourse locale={locale} />

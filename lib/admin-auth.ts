@@ -14,7 +14,9 @@ const ADMIN_COOKIE_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
 const SESSION_KEY_PREFIX = "admin-session:";
 
 function devFallbackToken(): string {
-  return createHmac("sha256", env.adminPassword).update("admin-session").digest("hex");
+  return createHmac("sha256", env.adminPassword)
+    .update("admin-session")
+    .digest("hex");
 }
 
 export function passwordValid(password: string): boolean {
@@ -26,12 +28,16 @@ export async function issueSessionCookieHeader(): Promise<string> {
     return `${ADMIN_COOKIE_NAME}=${devFallbackToken()}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${ADMIN_COOKIE_MAX_AGE}`;
   }
   const token = randomBytes(32).toString("hex");
-  await redis.set(`${SESSION_KEY_PREFIX}${token}`, "1", { ex: ADMIN_COOKIE_MAX_AGE });
+  await redis.set(`${SESSION_KEY_PREFIX}${token}`, "1", {
+    ex: ADMIN_COOKIE_MAX_AGE,
+  });
   return `${ADMIN_COOKIE_NAME}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${ADMIN_COOKIE_MAX_AGE}`;
 }
 
 // Deletes the server-side record too, not just the browser's cookie.
-export async function clearSessionCookieHeader(currentToken: string | undefined): Promise<string> {
+export async function clearSessionCookieHeader(
+  currentToken: string | undefined,
+): Promise<string> {
   if (redis && currentToken) {
     await redis.del(`${SESSION_KEY_PREFIX}${currentToken}`);
   }

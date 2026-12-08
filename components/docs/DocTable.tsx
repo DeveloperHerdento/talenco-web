@@ -8,7 +8,12 @@ type DocTableProps = {
   highlightLastCol?: boolean;
 };
 
-export function DocTable({ headers, rows, caption, highlightLastCol = false }: DocTableProps) {
+export function DocTable({
+  headers,
+  rows,
+  caption,
+  highlightLastCol = false,
+}: DocTableProps) {
   return (
     <Reveal className="flex flex-col gap-2">
       <div className="w-full overflow-x-auto rounded-xl border border-[#e5e5e5] shadow-sm">
@@ -16,7 +21,10 @@ export function DocTable({ headers, rows, caption, highlightLastCol = false }: D
           <thead>
             <tr className="bg-brand-orange">
               {headers.map((header) => (
-                <th key={header} className="px-4 py-3 font-semibold whitespace-nowrap text-white first:rounded-tl-xl last:rounded-tr-xl">
+                <th
+                  key={header}
+                  className="px-4 py-3 font-semibold whitespace-nowrap text-white first:rounded-tl-xl last:rounded-tr-xl"
+                >
                   {header}
                 </th>
               ))}
@@ -34,7 +42,9 @@ export function DocTable({ headers, rows, caption, highlightLastCol = false }: D
                   <td
                     key={cellIndex}
                     className={`px-4 py-3 align-top text-black/75 ${
-                      highlightLastCol && cellIndex === row.length - 1 ? "font-semibold text-brand-blue" : ""
+                      highlightLastCol && cellIndex === row.length - 1
+                        ? "font-semibold text-brand-blue"
+                        : ""
                     }`}
                   >
                     {cell}

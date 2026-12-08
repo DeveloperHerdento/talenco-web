@@ -8,16 +8,23 @@ import { timingSafeStringEqual } from "@/lib/timing-safe";
 import { webhookLimiter } from "@/lib/ratelimit";
 import { getClientIp } from "@/lib/request";
 import { sendOpsAlert } from "@/lib/alerts";
-import { sendInstallmentPaidEmail, sendInstallmentFailedEmail } from "@/lib/emails/installments";
+import {
+  sendInstallmentPaidEmail,
+  sendInstallmentFailedEmail,
+} from "@/lib/emails/installments";
 import { sendPaidEmail } from "@/lib/emails/payment";
 
 // reference_id is minted as `${planId}-${mode}-${timestamp}` — the fixed-length UUID prefix.
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Xendit calls peeka (peekainsight.com) directly, not us — peeka relays the raw payload here,
 // signed with the shared PEEKA_FORWARD_SECRET. Same "sha256=<hex hmac>" scheme this app used to
 // sign its own outbound forwards with.
-function forwardSignatureValid(header: string | null, rawBody: string): boolean {
+function forwardSignatureValid(
+  header: string | null,
+  rawBody: string,
+): boolean {
   if (!header) return false;
   const expected = `sha256=${createHmac("sha256", env.peekaForwardSecret).update(rawBody).digest("hex")}`;
   return timingSafeStringEqual(header, expected);
@@ -54,30 +61,46 @@ const captureEventSchema = z.object({
 async function handlePaymentCapture(rawPayload: unknown) {
   const parsed = captureEventSchema.safeParse(rawPayload);
   if (!parsed.success) {
-    logger.warn("Payment webhook: malformed payment.capture payload", { issues: parsed.error.issues });
+    logger.warn("Payment webhook: malformed payment.capture payload", {
+      issues: parsed.error.issues,
+    });
     return Response.json({ received: true });
   }
 
-  const { payment_request_id: paymentRequestId, reference_id: referenceId, status, request_amount: amount, payment_id: paymentId } =
-    parsed.data.data;
+  const {
+    payment_request_id: paymentRequestId,
+    reference_id: referenceId,
+    status,
+    request_amount: amount,
+    payment_id: paymentId,
+  } = parsed.data.data;
 
   // The UUID prefix names the plan directly — matching by amount alone would be ambiguous
   // whenever two registrants on the same scheme are charging at once (identical totals).
   const planId = referenceId?.slice(0, 36);
   if (!planId || !UUID_RE.test(planId)) {
-    logger.error("Payment webhook: payment.capture has no usable plan id in reference_id", { paymentRequestId, referenceId });
+    logger.error(
+      "Payment webhook: payment.capture has no usable plan id in reference_id",
+      { paymentRequestId, referenceId },
+    );
     return Response.json({ received: true });
   }
 
   const { data: charging, error: chargingErr } = await supabase
     .from("installments")
-    .select("id, plan_id, amount, installment_no, plan:installment_plans(id, registration_id)")
+    .select(
+      "id, plan_id, amount, installment_no, plan:installment_plans(id, registration_id)",
+    )
     .eq("plan_id", planId)
     .eq("status", "charging")
     .order("installment_no", { ascending: true });
 
   if (chargingErr) {
-    logger.error("Payment webhook: charging-rows lookup failed", { error: chargingErr.message, paymentRequestId, planId });
+    logger.error("Payment webhook: charging-rows lookup failed", {
+      error: chargingErr.message,
+      paymentRequestId,
+      planId,
+    });
     return Response.json({ error: "Lookup failed" }, { status: 500 });
   }
 
@@ -85,12 +108,15 @@ async function handlePaymentCapture(rawPayload: unknown) {
   const totalAmount = rows.reduce((sum, r) => sum + r.amount, 0);
 
   if (rows.length === 0 || totalAmount !== amount) {
-    logger.error("Payment webhook: no charging installments for this plan match the capture amount", {
-      paymentRequestId,
-      planId,
-      amount,
-      chargingTotal: totalAmount,
-    });
+    logger.error(
+      "Payment webhook: no charging installments for this plan match the capture amount",
+      {
+        paymentRequestId,
+        planId,
+        amount,
+        chargingTotal: totalAmount,
+      },
+    );
     sendOpsAlert("Card charged with no matching installment rows", {
       paymentRequestId,
       planId,
@@ -102,7 +128,9 @@ async function handlePaymentCapture(rawPayload: unknown) {
   }
 
   const rowIds = rows.map((r) => r.id);
-  const registrationId = (rows[0] as unknown as { plan: { registration_id: string } }).plan.registration_id;
+  const registrationId = (
+    rows[0] as unknown as { plan: { registration_id: string } }
+  ).plan.registration_id;
 
   const { data: reg } = await supabase
     .from("registrations")
@@ -113,12 +141,22 @@ async function handlePaymentCapture(rawPayload: unknown) {
   if (status === "SUCCEEDED") {
     const { error: updateErr } = await supabase
       .from("installments")
-      .update({ status: "paid", paid_at: new Date().toISOString(), xendit_payment_request_id: paymentRequestId })
+      .update({
+        status: "paid",
+        paid_at: new Date().toISOString(),
+        xendit_payment_request_id: paymentRequestId,
+      })
       .in("id", rowIds);
 
     if (updateErr) {
-      logger.error("Payment webhook: failed to mark installments paid", { error: updateErr.message, rowIds });
-      return Response.json({ error: "Failed to update installments" }, { status: 500 });
+      logger.error("Payment webhook: failed to mark installments paid", {
+        error: updateErr.message,
+        rowIds,
+      });
+      return Response.json(
+        { error: "Failed to update installments" },
+        { status: 500 },
+      );
     }
 
     // Installment 1 is handled by the payment_session.completed path above; this only ever
@@ -131,40 +169,70 @@ async function handlePaymentCapture(rawPayload: unknown) {
       .neq("status", "paid");
 
     if (!remaining) {
-      await supabase.from("installment_plans").update({ status: "completed" }).eq("id", planId);
+      await supabase
+        .from("installment_plans")
+        .update({ status: "completed" })
+        .eq("id", planId);
     }
 
     if (reg) {
       const statusUrl = `${env.appUrl}/${reg.locale}/my?token=${reg.access_token}`;
       // rows is ordered by installment_no, so this is the lowest number this charge covered.
-      sendInstallmentPaidEmail(reg.email, reg.full_name, rows[0].installment_no, remaining ?? 0, statusUrl);
+      sendInstallmentPaidEmail(
+        reg.email,
+        reg.full_name,
+        rows[0].installment_no,
+        remaining ?? 0,
+        statusUrl,
+      );
     }
-    logger.info("Installments marked paid", { rowIds, paymentRequestId, amount });
+    logger.info("Installments marked paid", {
+      rowIds,
+      paymentRequestId,
+      amount,
+    });
     return Response.json({ received: true });
   }
 
   // FAILED — flip to manual_pending and email a "please retry" (no self-serve pay link yet).
-  const { error: failErr } = await supabase.from("installments").update({ status: "manual_pending" }).in("id", rowIds);
+  const { error: failErr } = await supabase
+    .from("installments")
+    .update({ status: "manual_pending" })
+    .in("id", rowIds);
   if (failErr) {
-    logger.error("Payment webhook: failed to mark installments manual_pending", { error: failErr.message, rowIds });
-    return Response.json({ error: "Failed to update installments" }, { status: 500 });
+    logger.error(
+      "Payment webhook: failed to mark installments manual_pending",
+      { error: failErr.message, rowIds },
+    );
+    return Response.json(
+      { error: "Failed to update installments" },
+      { status: 500 },
+    );
   }
 
   if (reg) {
     const statusUrl = `${env.appUrl}/${reg.locale}/my?token=${reg.access_token}`;
     sendInstallmentFailedEmail(reg.email, reg.full_name, statusUrl);
   }
-  logger.warn("Installment charge failed, routed to manual fallback", { rowIds, paymentRequestId, paymentId });
+  logger.warn("Installment charge failed, routed to manual fallback", {
+    rowIds,
+    paymentRequestId,
+    paymentId,
+  });
   return Response.json({ received: true });
 }
 
 export async function POST(request: NextRequest) {
   const rawBody = await request.text();
 
-  if (!forwardSignatureValid(request.headers.get("x-forward-signature"), rawBody)) {
+  if (
+    !forwardSignatureValid(request.headers.get("x-forward-signature"), rawBody)
+  ) {
     // Rate-limited only on the failed-auth path — peeka's own deliveries always carry a valid
     // signature, so this can't throttle legitimate webhook traffic.
-    const { success: allowed } = await webhookLimiter.limit(getClientIp(request));
+    const { success: allowed } = await webhookLimiter.limit(
+      getClientIp(request),
+    );
     if (!allowed) {
       return Response.json({ error: "Too many requests" }, { status: 429 });
     }
@@ -184,20 +252,30 @@ export async function POST(request: NextRequest) {
 
   const parsed = payloadSchema.safeParse(rawPayload);
   if (!parsed.success) {
-    logger.warn("Payment webhook: malformed payload", { issues: parsed.error.issues });
+    logger.warn("Payment webhook: malformed payload", {
+      issues: parsed.error.issues,
+    });
     // 200 — a malformed payload won't fix itself on retry, and we don't want Xendit hammering us.
     return Response.json({ received: true });
   }
 
   const payload = parsed.data;
 
-  if (payload.event !== "payment_session.completed" || payload.data.status !== "COMPLETED") {
+  if (
+    payload.event !== "payment_session.completed" ||
+    payload.data.status !== "COMPLETED"
+  ) {
     // Acknowledge everything else (expired/canceled/other events) so Xendit stops retrying.
     return Response.json({ received: true });
   }
 
-  const { payment_session_id: paymentSessionId, payment_id: paymentId, payment_token_id: paymentTokenId, amount, currency } =
-    payload.data;
+  const {
+    payment_session_id: paymentSessionId,
+    payment_id: paymentId,
+    payment_token_id: paymentTokenId,
+    amount,
+    currency,
+  } = payload.data;
 
   const selectCols =
     "id, email, full_name, status, payment_type, access_token, locale, expected_amount, expected_currency, xendit_session_id";
@@ -209,12 +287,17 @@ export async function POST(request: NextRequest) {
     .maybeSingle();
 
   if (fetchErr) {
-    logger.error("Payment webhook: registration lookup failed", { paymentSessionId, error: fetchErr.message });
+    logger.error("Payment webhook: registration lookup failed", {
+      paymentSessionId,
+      error: fetchErr.message,
+    });
     return Response.json({ error: "Lookup failed" }, { status: 500 });
   }
 
   if (!reg) {
-    logger.error("Payment webhook: no registration matches this session", { paymentSessionId });
+    logger.error("Payment webhook: no registration matches this session", {
+      paymentSessionId,
+    });
     // Still 200 — this can legitimately happen for sessions from other flows/environments,
     // and retrying won't manufacture a matching row.
     return Response.json({ received: true });
@@ -222,7 +305,11 @@ export async function POST(request: NextRequest) {
 
   const { data: updated, error: updateErr } = await supabase
     .from("registrations")
-    .update({ status: "paid", paid_at: new Date().toISOString(), xendit_payment_id: paymentId ?? null })
+    .update({
+      status: "paid",
+      paid_at: new Date().toISOString(),
+      xendit_payment_id: paymentId ?? null,
+    })
     .eq("xendit_session_id", paymentSessionId)
     .eq("expected_amount", amount)
     .eq("expected_currency", currency)
@@ -231,8 +318,14 @@ export async function POST(request: NextRequest) {
     .maybeSingle();
 
   if (updateErr) {
-    logger.error("Payment webhook: failed to mark registration paid", { error: updateErr.message, paymentSessionId });
-    return Response.json({ error: "Failed to update registration" }, { status: 500 });
+    logger.error("Payment webhook: failed to mark registration paid", {
+      error: updateErr.message,
+      paymentSessionId,
+    });
+    return Response.json(
+      { error: "Failed to update registration" },
+      { status: 500 },
+    );
   }
 
   if (!updated) {
@@ -240,12 +333,18 @@ export async function POST(request: NextRequest) {
       // Already handled by an earlier delivery of this same event — expected on retry.
       return Response.json({ received: true });
     }
-    logger.error("Payment webhook: amount/currency mismatch — refused to mark paid", {
-      registrationId: reg.id,
-      paymentSessionId,
-      expected: { amount: reg.expected_amount, currency: reg.expected_currency },
-      received: { amount, currency },
-    });
+    logger.error(
+      "Payment webhook: amount/currency mismatch — refused to mark paid",
+      {
+        registrationId: reg.id,
+        paymentSessionId,
+        expected: {
+          amount: reg.expected_amount,
+          currency: reg.expected_currency,
+        },
+        received: { amount, currency },
+      },
+    );
     sendOpsAlert("Amount/currency mismatch on payment_session.completed", {
       registrationId: reg.id,
       paymentSessionId,
@@ -257,7 +356,12 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: "Amount mismatch" }, { status: 409 });
   }
 
-  logger.info("Registration marked paid", { registrationId: updated.id, paymentSessionId, amount, currency });
+  logger.info("Registration marked paid", {
+    registrationId: updated.id,
+    paymentSessionId,
+    amount,
+    currency,
+  });
   const statusUrl = `${env.appUrl}/${reg.locale}/my?token=${reg.access_token}`;
 
   // Installment 1 completing works like a full payment, plus: persist the saved-card token
@@ -277,7 +381,11 @@ export async function POST(request: NextRequest) {
 
       const { error: installmentUpdateErr } = await supabase
         .from("installments")
-        .update({ status: "paid", paid_at: new Date().toISOString(), xendit_payment_request_id: paymentId ?? null })
+        .update({
+          status: "paid",
+          paid_at: new Date().toISOString(),
+          xendit_payment_request_id: paymentId ?? null,
+        })
         .eq("plan_id", plan.id)
         .eq("installment_no", 1);
 
@@ -288,18 +396,24 @@ export async function POST(request: NextRequest) {
       // this bug, where payment_token_id or installment #1 never gets persisted and nothing
       // downstream (future installment charges, the admin dashboard) ever finds out why.
       if (planUpdateErr || installmentUpdateErr) {
-        logger.error("Payment webhook: failed to persist installment token/status after marking paid", {
-          registrationId: updated.id,
-          planId: plan.id,
-          planUpdateErr: planUpdateErr?.message,
-          installmentUpdateErr: installmentUpdateErr?.message,
-        });
-        sendOpsAlert("Registration paid but installment plan/token failed to persist — needs manual fix", {
-          registrationId: updated.id,
-          planId: plan.id,
-          planUpdateErr: planUpdateErr?.message ?? "ok",
-          installmentUpdateErr: installmentUpdateErr?.message ?? "ok",
-        });
+        logger.error(
+          "Payment webhook: failed to persist installment token/status after marking paid",
+          {
+            registrationId: updated.id,
+            planId: plan.id,
+            planUpdateErr: planUpdateErr?.message,
+            installmentUpdateErr: installmentUpdateErr?.message,
+          },
+        );
+        sendOpsAlert(
+          "Registration paid but installment plan/token failed to persist — needs manual fix",
+          {
+            registrationId: updated.id,
+            planId: plan.id,
+            planUpdateErr: planUpdateErr?.message ?? "ok",
+            installmentUpdateErr: installmentUpdateErr?.message ?? "ok",
+          },
+        );
       }
 
       // Skip the "payment received" email on a persist failure — otherwise the customer is told
@@ -312,10 +426,19 @@ export async function POST(request: NextRequest) {
           .eq("plan_id", plan.id)
           .eq("status", "scheduled");
 
-        sendInstallmentPaidEmail(updated.email, updated.full_name, 1, remaining ?? 0, statusUrl);
+        sendInstallmentPaidEmail(
+          updated.email,
+          updated.full_name,
+          1,
+          remaining ?? 0,
+          statusUrl,
+        );
       }
     } else {
-      logger.error("Payment webhook: installment plan not found for paid registration", { registrationId: updated.id });
+      logger.error(
+        "Payment webhook: installment plan not found for paid registration",
+        { registrationId: updated.id },
+      );
       sendOpsAlert("Registration marked paid as installment but has no plan", {
         registrationId: updated.id,
         paymentSessionId,

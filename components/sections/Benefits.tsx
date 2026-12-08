@@ -10,10 +10,17 @@ export function Benefits({ dict }: { dict: Dictionary["benefits"] }) {
     <section id="benefits" className="w-full pb-14 md:pb-18 lg:pb-20">
       <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-12 px-4 md:gap-16 md:px-8">
         <Reveal className="flex flex-col items-center gap-5 text-center">
-          <SectionHeading eyebrow={dict.eyebrow} title={dict.title} align="center" />
+          <SectionHeading
+            eyebrow={dict.eyebrow}
+            title={dict.title}
+            align="center"
+          />
         </Reveal>
 
-        <Stagger staggerDelay={0.09} className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <Stagger
+          staggerDelay={0.09}
+          className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
+        >
           {BENEFITS.map((benefit) => {
             const Icon = benefit.icon;
             const item = dict.items[benefit.key];

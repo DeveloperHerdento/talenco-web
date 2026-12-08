@@ -12,7 +12,9 @@ type RichTextProps = {
 };
 
 export function RichText({ text, highlightClassName }: RichTextProps) {
-  const classes = highlightClassName ? { ...MARKER_CLASSES, hl: highlightClassName } : MARKER_CLASSES;
+  const classes = highlightClassName
+    ? { ...MARKER_CLASSES, hl: highlightClassName }
+    : MARKER_CLASSES;
   const nodes: React.ReactNode[] = [];
   let lastIndex = 0;
   let key = 0;

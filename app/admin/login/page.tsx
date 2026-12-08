@@ -13,7 +13,12 @@ const cardVariants = {
     opacity: 1,
     y: 0,
     scale: 1,
-    transition: { duration: 0.5, ease: EASE, staggerChildren: 0.06, delayChildren: 0.1 },
+    transition: {
+      duration: 0.5,
+      ease: EASE,
+      staggerChildren: 0.06,
+      delayChildren: 0.1,
+    },
   },
 };
 
@@ -62,13 +67,26 @@ export default function AdminLoginPage() {
         className="w-full max-w-md rounded-2xl border border-[#ececec] bg-white p-10 shadow-sm"
       >
         <motion.div variants={itemVariants} className="mb-9">
-          <Image src="/assets/logotype-talenco.svg" alt="TalenCo" width={186} height={50} priority className="h-12 w-auto" />
+          <Image
+            src="/assets/logotype-talenco.svg"
+            alt="TalenCo"
+            width={186}
+            height={50}
+            priority
+            className="h-12 w-auto"
+          />
         </motion.div>
 
-        <motion.h1 variants={itemVariants} className="text-3xl font-extrabold text-black">
+        <motion.h1
+          variants={itemVariants}
+          className="text-3xl font-extrabold text-black"
+        >
           Sign in
         </motion.h1>
-        <motion.p variants={itemVariants} className="mt-2 mb-8 text-base text-black/50">
+        <motion.p
+          variants={itemVariants}
+          className="mt-2 mb-8 text-base text-black/50"
+        >
           Enter your password to access the admin workspace.
         </motion.p>
 
@@ -115,7 +133,10 @@ export default function AdminLoginPage() {
           {submitting ? "Signing in..." : "Sign in"}
         </motion.button>
 
-        <motion.div variants={itemVariants} className="mt-6 border-t border-[#ececec] pt-4 text-right text-xs text-black/40">
+        <motion.div
+          variants={itemVariants}
+          className="mt-6 border-t border-[#ececec] pt-4 text-right text-xs text-black/40"
+        >
           Authorized access only
         </motion.div>
       </motion.form>

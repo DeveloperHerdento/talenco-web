@@ -18,7 +18,9 @@ const eventSchema = z.object({
       status: z.string(),
       version: z.number().int(),
       installments: z.array(z.object({ status: z.string() })).default([]),
-      payments: z.array(z.object({ status: z.string(), paid_at: z.string().nullable() })).default([]),
+      payments: z
+        .array(z.object({ status: z.string(), paid_at: z.string().nullable() }))
+        .default([]),
     }),
   }),
 });
@@ -45,18 +47,31 @@ function mirrorOf(order: EventOrder) {
   return {
     payment_status: paymentStatus,
     payment_version: order.version,
-    installments_paid: order.installments.filter((i) => i.status === "PAID").length,
+    installments_paid: order.installments.filter((i) => i.status === "PAID")
+      .length,
     // Legacy column still read by /my, admin and the email unique index.
-    ...((paymentStatus === "active" || paymentStatus === "paid") && { status: "paid", paid_at: firstPaidAt ?? new Date().toISOString() }),
+    ...((paymentStatus === "active" || paymentStatus === "paid") && {
+      status: "paid",
+      paid_at: firstPaidAt ?? new Date().toISOString(),
+    }),
   };
 }
 
 export async function POST(request: NextRequest) {
   const raw = await request.text();
 
-  if (!verifyPaymentEvent(raw, request.headers.get("x-timestamp"), request.headers.get("x-signature"))) {
-    const { success: allowed } = await webhookLimiter.limit(getClientIp(request));
-    if (!allowed) return Response.json({ error: "Too many requests" }, { status: 429 });
+  if (
+    !verifyPaymentEvent(
+      raw,
+      request.headers.get("x-timestamp"),
+      request.headers.get("x-signature"),
+    )
+  ) {
+    const { success: allowed } = await webhookLimiter.limit(
+      getClientIp(request),
+    );
+    if (!allowed)
+      return Response.json({ error: "Too many requests" }, { status: 429 });
     logger.warn("Payment event: invalid signature");
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -69,7 +84,9 @@ export async function POST(request: NextRequest) {
   }
   if (!parsed?.success) {
     // Signed but malformed won't fix itself on retry.
-    logger.error("Payment event: malformed payload", { issues: parsed?.error.issues });
+    logger.error("Payment event: malformed payload", {
+      issues: parsed?.error.issues,
+    });
     return Response.json({ received: true });
   }
 
@@ -83,12 +100,19 @@ export async function POST(request: NextRequest) {
     .maybeSingle();
 
   if (fetchErr) {
-    logger.error("Payment event: registration lookup failed", { eventId: event.id, error: fetchErr.message });
+    logger.error("Payment event: registration lookup failed", {
+      eventId: event.id,
+      error: fetchErr.message,
+    });
     return Response.json({ error: "Lookup failed" }, { status: 500 });
   }
   if (!reg) {
     // e.g. an expired order a retry already replaced — nothing to mirror.
-    logger.warn("Payment event: no registration for order", { eventId: event.id, orderId: order.id, type: event.type });
+    logger.warn("Payment event: no registration for order", {
+      eventId: event.id,
+      orderId: order.id,
+      type: event.type,
+    });
     return Response.json({ received: true });
   }
 
@@ -101,20 +125,33 @@ export async function POST(request: NextRequest) {
     .lt("payment_version", order.version);
 
   if (mirrorErr) {
-    logger.error("Payment event: mirror update failed", { eventId: event.id, error: mirrorErr.message });
+    logger.error("Payment event: mirror update failed", {
+      eventId: event.id,
+      error: mirrorErr.message,
+    });
     return Response.json({ error: "Update failed" }, { status: 500 });
   }
 
-  const { error: dedupeErr } = await supabase.from("processed_payment_events").insert({ id: event.id });
+  const { error: dedupeErr } = await supabase
+    .from("processed_payment_events")
+    .insert({ id: event.id });
   if (dedupeErr?.code === "23505") {
     return Response.json({ received: true });
   }
   if (dedupeErr) {
-    logger.error("Payment event: dedupe insert failed", { eventId: event.id, error: dedupeErr.message });
+    logger.error("Payment event: dedupe insert failed", {
+      eventId: event.id,
+      error: dedupeErr.message,
+    });
     return Response.json({ error: "Update failed" }, { status: 500 });
   }
 
-  logger.info("Payment event processed", { eventId: event.id, type: event.type, orderId: order.id, version: order.version });
+  logger.info("Payment event processed", {
+    eventId: event.id,
+    type: event.type,
+    orderId: order.id,
+    version: order.version,
+  });
 
   const statusUrl = `${env.appUrl}/${reg.locale}/my?token=${reg.access_token}`;
   if (event.type === "payment.succeeded" && order.type === "ONE_TIME") {

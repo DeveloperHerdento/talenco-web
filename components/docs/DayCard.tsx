@@ -35,13 +35,24 @@ function List({ items }: { items: string[] }) {
 function Block({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-[11px] font-bold tracking-[1.5px] text-brand-orange uppercase">{label}</p>
+      <p className="text-[11px] font-bold tracking-[1.5px] text-brand-orange uppercase">
+        {label}
+      </p>
       {children}
     </div>
   );
 }
 
-export function DayCard({ day, title, objectives, outcomes, materials, output, groupTask, labels }: DayCardProps) {
+export function DayCard({
+  day,
+  title,
+  objectives,
+  outcomes,
+  materials,
+  output,
+  groupTask,
+  labels,
+}: DayCardProps) {
   return (
     <Reveal className="flex flex-col gap-5 rounded-2xl border border-[#ececec] bg-white p-5 shadow-sm md:p-6">
       <div className="flex items-center gap-3">
