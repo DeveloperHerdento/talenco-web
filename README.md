@@ -180,9 +180,12 @@ Register wizard → POST /api/register → registrations row created, confirmati
                    → embedded card form (Xendit Components, no redirect) → session-complete event
                    → client polls /api/payment/order until payment-service reports the order paid
 
-Xendit → peeka (peekainsight.com) → POST /api/payment/webhook → verifies peeka's HMAC
-         forward signature → atomically marks the matching registration paid → sends
-         confirmation email
+Xendit → payment-service (https://pay.herdento.com/webhooks/xendit) → POST /api/payments/webhook
+         (plural, HMAC x-signature) → updates the registration from the order snapshot
+
+Legacy: Xendit → peeka → POST /api/payment/webhook (singular) → verifies peeka's HMAC forward
+         signature → marks old direct-Xendit registrations paid. Never register a Talenco URL
+         in the Xendit dashboard; payment-service create-app uses the plural route.
 
 If payment_type = "installment": /my instead shows InstallmentPaymentPanel — a fixed 4x
 saved-card plan on a separate Xendit surface (Payments API). See docs/payment.md → "Installment plan."
