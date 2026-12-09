@@ -36,8 +36,6 @@ const PAYMENT_STATUS: Record<OrderStatus, string | null> = {
   EXPIRED: null,
 };
 
-// Derived from the order snapshot, not the event type — events can arrive out of order and
-// several can share a version, so the latest snapshot is the only safe source.
 function mirrorOf(order: EventOrder) {
   const paymentStatus = PAYMENT_STATUS[order.status as OrderStatus] ?? null;
   const firstPaidAt = order.payments
@@ -49,7 +47,6 @@ function mirrorOf(order: EventOrder) {
     payment_version: order.version,
     installments_paid: order.installments.filter((i) => i.status === "PAID")
       .length,
-    // Legacy column still read by /my, admin and the email unique index.
     ...((paymentStatus === "active" || paymentStatus === "paid") && {
       status: "paid",
       paid_at: firstPaidAt ?? new Date().toISOString(),
@@ -83,7 +80,6 @@ export async function POST(request: NextRequest) {
     parsed = null;
   }
   if (!parsed?.success) {
-    // Signed but malformed won't fix itself on retry.
     logger.error("Payment event: malformed payload", {
       issues: parsed?.error.issues,
     });
@@ -107,7 +103,6 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: "Lookup failed" }, { status: 500 });
   }
   if (!reg) {
-    // e.g. an expired order a retry already replaced — nothing to mirror.
     logger.warn("Payment event: no registration for order", {
       eventId: event.id,
       orderId: order.id,
@@ -116,8 +111,6 @@ export async function POST(request: NextRequest) {
     return Response.json({ received: true });
   }
 
-  // Mirror first, dedupe second: the version guard makes the update idempotent, so a crash
-  // between the two steps is healed by the retry instead of losing the update.
   const { error: mirrorErr } = await supabase
     .from("registrations")
     .update(mirrorOf(order))

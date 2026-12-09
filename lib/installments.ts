@@ -20,9 +20,6 @@ type ClaimAndChargeResult =
   | { ok: true; paymentRequestId: string; status: string }
   | { ok: false; status: 409 | 500 | 502; error: string };
 
-// Shared by the user-initiated "pay next/all" route and the daily scheduled charge. Claims the
-// rows 'charging' before calling Xendit so a doubled trigger can't fire two charges for the same
-// installments; the actual 'paid'/'manual_pending' transition happens later, from the webhook.
 export async function claimAndChargeInstallments(
   params: ClaimAndChargeParams,
 ): Promise<ClaimAndChargeResult> {
@@ -84,9 +81,6 @@ export async function claimAndChargeInstallments(
       });
     }
 
-    // The charge may have actually gone through despite this error (e.g. a timeout), so reverting
-    // to 'scheduled' risks a double-charge on retry. Route to 'manual_pending' instead — visible
-    // in the admin panel with a real next step, even if that occasionally means a false failure email.
     const { error: failErr } = await supabase
       .from("installments")
       .update({ status: "manual_pending" })
@@ -101,8 +95,6 @@ export async function claimAndChargeInstallments(
       );
     }
 
-    // Flag for a human to cross-check against Xendit's record — this row is indistinguishable
-    // from a normal decline otherwise.
     sendOpsAlert(
       "Ambiguous installment charge — Xendit call errored, true outcome unknown",
       {

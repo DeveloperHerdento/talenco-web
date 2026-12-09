@@ -4,8 +4,6 @@ import { createHmac } from "crypto";
 import { env } from "@/lib/env";
 import { timingSafeStringEqual } from "@/lib/timing-safe";
 
-// Contract: payment-service/docs/integration/CONTRACT.md
-
 export type OrderStatus =
   | "AWAITING_PAYMENT"
   | "ACTIVE"
@@ -80,12 +78,6 @@ export type ChargeResponse =
       expires_at: string;
     };
 
-export type CardSessionResponse = {
-  components_sdk_key: string;
-  payment_link_url: string;
-  expires_at: string;
-};
-
 export class PaymentServiceError extends Error {
   constructor(
     public status: number,
@@ -128,12 +120,6 @@ export const createCheckout = (req: CheckoutRequest) =>
 export const getOrder = (orderId: string) =>
   call<OrderView>("GET", `/v1/orders/${encodeURIComponent(orderId)}`);
 
-export const getOrderByAppOrderId = (appOrderId: string) =>
-  call<OrderView>(
-    "GET",
-    `/v1/orders?app_order_id=${encodeURIComponent(appOrderId)}`,
-  );
-
 export const chargeNow = (orderId: string, mode: "next" | "all") =>
   call<ChargeResponse>(
     "POST",
@@ -141,16 +127,8 @@ export const chargeNow = (orderId: string, mode: "next" | "all") =>
     { mode },
   );
 
-export const openCardSession = (orderId: string) =>
-  call<CardSessionResponse>(
-    "POST",
-    `/v1/orders/${encodeURIComponent(orderId)}/card-session`,
-    {},
-  );
-
 const MAX_SKEW_SECONDS = 300;
 
-// x-signature: "v1=<hex>[,v1=<hex>]" — two values during secret rotation, either may match.
 export function verifyPaymentEvent(
   raw: string,
   ts: string | null,

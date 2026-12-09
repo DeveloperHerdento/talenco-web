@@ -2,7 +2,6 @@ import "server-only";
 
 import { env } from "@/lib/env";
 
-// Legacy direct-Xendit installments only (registrations created before payment-service).
 export class XenditApiError extends Error {
   constructor(
     message: string,
@@ -16,7 +15,6 @@ export class XenditApiError extends Error {
 
 const XENDIT_API_BASE = "https://api.xendit.co";
 
-// Required by every v3 Payments API endpoint — requests without it are rejected.
 const API_VERSION = "2024-11-11";
 
 function paymentsApiHeaders(): Record<string, string> {
@@ -29,7 +27,7 @@ function paymentsApiHeaders(): Record<string, string> {
 
 export type InstallmentChargeResult = {
   paymentRequestId: string;
-  status: string; // "SUCCEEDED" | "FAILED" | "PENDING"
+  status: "SUCCEEDED" | "FAILED" | "PENDING";
 };
 
 type ChargeInstallmentParams = {

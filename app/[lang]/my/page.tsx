@@ -168,7 +168,6 @@ async function RegistrationStatus({
     .eq("access_token", token)
     .maybeSingle<Registration>();
 
-  // A query error isn't the same as "no such token" — keep them distinguishable in the logs.
   if (error) {
     logger.error("My page: registration lookup failed", {
       error: error.message,
@@ -221,7 +220,6 @@ async function RegistrationStatus({
     }
   }
 
-  // Hidden while payment is pending — InitialPaymentPanel is the only card shown until paid.
   return (
     <>
       {!needsInitialPayment && (

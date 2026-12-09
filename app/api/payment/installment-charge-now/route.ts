@@ -85,7 +85,6 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Amount is derived from unpaid rows server-side — never accepted from the client.
   const { data: unpaid, error: unpaidErr } = await supabase
     .from("installments")
     .select("id, installment_no, amount")
@@ -144,7 +143,6 @@ export async function POST(request: NextRequest) {
     paymentRequestId: result.paymentRequestId,
   });
 
-  // The webhook (payment.capture), not this response, is what marks rows paid/manual_pending.
   return Response.json({
     paymentRequestId: result.paymentRequestId,
     status: result.status,

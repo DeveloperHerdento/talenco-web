@@ -14,13 +14,9 @@ import {
 } from "@/lib/emails/installments";
 import { sendPaidEmail } from "@/lib/emails/payment";
 
-// reference_id is minted as `${planId}-${mode}-${timestamp}` — the fixed-length UUID prefix.
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// Xendit calls peeka (peekainsight.com) directly, not us — peeka relays the raw payload here,
-// signed with the shared PEEKA_FORWARD_SECRET. Same "sha256=<hex hmac>" scheme this app used to
-// sign its own outbound forwards with.
 function forwardSignatureValid(
   header: string | null,
   rawBody: string,
@@ -39,7 +35,6 @@ const payloadSchema = z.object({
     currency: z.string(),
     amount: z.number(),
     payment_id: z.string().optional(),
-    // Present only when the session was created with allow_save_payment_method: "FORCED".
     payment_token_id: z.string().optional(),
   }),
 });
@@ -49,15 +44,13 @@ const captureEventSchema = z.object({
   data: z.object({
     payment_request_id: z.string(),
     reference_id: z.string().optional(),
-    status: z.string(), // "SUCCEEDED" | "FAILED"
+    status: z.string(),
     request_amount: z.number(),
     currency: z.string(),
     payment_id: z.string().optional(),
   }),
 });
 
-// payment.capture — the outcome of an installment charge (scheduled or user-initiated). Marks
-// the matching 'charging' rows paid, or routes them to the manual-pay fallback on failure.
 async function handlePaymentCapture(rawPayload: unknown) {
   const parsed = captureEventSchema.safeParse(rawPayload);
   if (!parsed.success) {
@@ -75,8 +68,6 @@ async function handlePaymentCapture(rawPayload: unknown) {
     payment_id: paymentId,
   } = parsed.data.data;
 
-  // The UUID prefix names the plan directly — matching by amount alone would be ambiguous
-  // whenever two registrants on the same scheme are charging at once (identical totals).
   const planId = referenceId?.slice(0, 36);
   if (!planId || !UUID_RE.test(planId)) {
     logger.error(
@@ -159,9 +150,6 @@ async function handlePaymentCapture(rawPayload: unknown) {
       );
     }
 
-    // Installment 1 is handled by the payment_session.completed path above; this only ever
-    // sees installments 2-4. Counts every non-paid row (not just 'scheduled') so a plan with an
-    // unresolved manual_pending row is never marked 'completed'.
     const { count: remaining } = await supabase
       .from("installments")
       .select("id", { count: "exact", head: true })
@@ -177,7 +165,6 @@ async function handlePaymentCapture(rawPayload: unknown) {
 
     if (reg) {
       const statusUrl = `${env.appUrl}/${reg.locale}/my?token=${reg.access_token}`;
-      // rows is ordered by installment_no, so this is the lowest number this charge covered.
       sendInstallmentPaidEmail(
         reg.email,
         reg.full_name,
@@ -194,7 +181,6 @@ async function handlePaymentCapture(rawPayload: unknown) {
     return Response.json({ received: true });
   }
 
-  // FAILED — flip to manual_pending and email a "please retry" (no self-serve pay link yet).
   const { error: failErr } = await supabase
     .from("installments")
     .update({ status: "manual_pending" })
@@ -228,8 +214,6 @@ export async function POST(request: NextRequest) {
   if (
     !forwardSignatureValid(request.headers.get("x-forward-signature"), rawBody)
   ) {
-    // Rate-limited only on the failed-auth path — peeka's own deliveries always carry a valid
-    // signature, so this can't throttle legitimate webhook traffic.
     const { success: allowed } = await webhookLimiter.limit(
       getClientIp(request),
     );
@@ -255,7 +239,6 @@ export async function POST(request: NextRequest) {
     logger.warn("Payment webhook: malformed payload", {
       issues: parsed.error.issues,
     });
-    // 200 — a malformed payload won't fix itself on retry, and we don't want Xendit hammering us.
     return Response.json({ received: true });
   }
 
@@ -265,7 +248,6 @@ export async function POST(request: NextRequest) {
     payload.event !== "payment_session.completed" ||
     payload.data.status !== "COMPLETED"
   ) {
-    // Acknowledge everything else (expired/canceled/other events) so Xendit stops retrying.
     return Response.json({ received: true });
   }
 
@@ -298,8 +280,6 @@ export async function POST(request: NextRequest) {
     logger.error("Payment webhook: no registration matches this session", {
       paymentSessionId,
     });
-    // Still 200 — this can legitimately happen for sessions from other flows/environments,
-    // and retrying won't manufacture a matching row.
     return Response.json({ received: true });
   }
 
@@ -330,7 +310,6 @@ export async function POST(request: NextRequest) {
 
   if (!updated) {
     if (reg.status === "paid") {
-      // Already handled by an earlier delivery of this same event — expected on retry.
       return Response.json({ received: true });
     }
     logger.error(
@@ -364,8 +343,6 @@ export async function POST(request: NextRequest) {
   });
   const statusUrl = `${env.appUrl}/${reg.locale}/my?token=${reg.access_token}`;
 
-  // Installment 1 completing works like a full payment, plus: persist the saved-card token
-  // Xendit hands back, mark installment #1 paid, and send the installment-specific email.
   if (reg.payment_type === "installment") {
     const { data: plan } = await supabase
       .from("installment_plans")
@@ -389,12 +366,6 @@ export async function POST(request: NextRequest) {
         .eq("plan_id", plan.id)
         .eq("installment_no", 1);
 
-      // The registration is already, correctly, marked paid above — a 5xx here wouldn't help:
-      // Xendit's retry would short-circuit at the "already paid" check and never reach this
-      // block again. So a failure here can't self-heal via retry; it must be a human, hence the
-      // alert instead of the usual 500 — this closes the "silently invisible forever" version of
-      // this bug, where payment_token_id or installment #1 never gets persisted and nothing
-      // downstream (future installment charges, the admin dashboard) ever finds out why.
       if (planUpdateErr || installmentUpdateErr) {
         logger.error(
           "Payment webhook: failed to persist installment token/status after marking paid",
@@ -416,9 +387,6 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      // Skip the "payment received" email on a persist failure — otherwise the customer is told
-      // installment 1 succeeded while the DB still shows it scheduled, and remaining (below)
-      // would double-count it since the status update never landed.
       if (!planUpdateErr && !installmentUpdateErr) {
         const { count: remaining } = await supabase
           .from("installments")

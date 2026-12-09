@@ -51,14 +51,11 @@ describe("resolveInstallmentAmounts", () => {
   it("folds any rounding remainder into the last installment", () => {
     const amounts = resolveInstallmentAmounts("onsite");
     const [first, , , last] = amounts;
-    // 33,671,020 / 4 = 8,417,755 exactly, so this scheme has no remainder — assert the even case.
     expect(first).toBe(last);
     expect(amounts.every((a) => a === amounts[0])).toBe(true);
   });
 
   it("never produces amounts that fail to sum to the full price, even with a remainder", () => {
-    // A scheme whose total isn't evenly divisible by 4 would leave a remainder — simulate it
-    // against the same math the real function uses, since both fixtures happen to divide evenly.
     const total = 1_000_001;
     const base = Math.floor(total / INSTALLMENT_COUNT);
     const amounts = Array.from({ length: INSTALLMENT_COUNT }, () => base);

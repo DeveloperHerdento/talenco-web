@@ -8,8 +8,6 @@ import { logger } from "@/lib/logger";
 
 const schema = z.object({ token: z.string().uuid() });
 
-// Polled by the browser after Components reports session-complete. Read-through to the service
-// so the UI doesn't wait on webhook delivery; the Supabase mirror still only changes via events.
 export async function GET(request: NextRequest) {
   const { success: allowed } = await statusLimiter.limit(getClientIp(request));
   if (!allowed) {

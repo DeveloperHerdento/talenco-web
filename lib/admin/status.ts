@@ -9,8 +9,6 @@ export type Registration = {
   next_step: string;
 };
 
-// Single source of truth for the installments.status enum — avoids a typo like "schedule" vs
-// "scheduled" type-checking fine in one call site but silently never matching at runtime.
 export type InstallmentStatus =
   "scheduled" | "charging" | "paid" | "failed" | "manual_pending";
 
@@ -34,7 +32,6 @@ const STATUS_META: Record<
   no_payment: { label: "No payment", tone: "pending" },
 };
 
-// Shared by the row renderer and the table filter so they can never disagree on what a badge means.
 export function resolveRegistrationStatus(
   reg: Registration,
   installments: InstallmentLike[],
