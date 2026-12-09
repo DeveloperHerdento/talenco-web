@@ -6,8 +6,6 @@ import { getClientIp } from "@/lib/request";
 
 const schema = z.object({ accessToken: z.string().uuid() });
 
-// Polled after installment 1's 3DS redirect and after a "pay next"/"pay all" charge — same
-// confirm-against-the-server pattern as /api/payment/status.
 export async function GET(request: NextRequest) {
   const ip = getClientIp(request);
 

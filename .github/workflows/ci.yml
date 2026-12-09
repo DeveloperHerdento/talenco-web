@@ -2,7 +2,7 @@ name: ci
 on:
   pull_request:
   push:
-    branches: [develop, main] # no deploy.yml here (Netlify builds on push), so CI also runs on pushes (HGS-STD 7.1)
+    branches: [develop, main]
 permissions:
   contents: read
 jobs:

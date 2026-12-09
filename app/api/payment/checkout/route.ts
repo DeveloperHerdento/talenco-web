@@ -28,8 +28,6 @@ const FAILED =
 const IN_PROGRESS =
   "すでに決済手続きが進行中です。しばらくしてからもう一度お試しください。/ A payment is already in progress. Please wait for it to complete or expire, then try again.";
 
-// Expired/canceled orders are final on the service side, so a retry needs a fresh app_order_id.
-// Deterministic (reg.id, reg.id:2, reg.id:3…) so concurrent retries collapse onto one order.
 function nextAppOrderId(registrationId: string, previous: string): string {
   const n = previous === registrationId ? 1 : Number(previous.split(":").pop());
   return `${registrationId}:${n + 1}`;
@@ -127,8 +125,6 @@ export async function POST(request: NextRequest) {
 
   let checkout;
   try {
-    // Every field must be stable across retries — the service treats a changed body for the
-    // same app_order_id as ORDER_CONFLICT, hence reg.locale (not the request) and English copy.
     checkout = await createCheckout({
       type: "ONE_TIME",
       app_order_id: appOrderId,
@@ -142,8 +138,6 @@ export async function POST(request: NextRequest) {
     });
   } catch (err) {
     if (err instanceof PaymentServiceError && err.status === 409) {
-      // Same app_order_id still awaiting payment with a different scheme — refuse rather than
-      // open a second payable order.
       return Response.json({ error: IN_PROGRESS }, { status: 409 });
     }
     logger.error("Checkout: payment service create failed", {
@@ -172,8 +166,6 @@ export async function POST(request: NextRequest) {
     .eq("id", reg.id);
 
   if (updateErr) {
-    // Without payment_order_id the webhook can't find this registration — fail before the
-    // browser gets a payable session.
     logger.error("Checkout: failed to persist order id", {
       registrationId: reg.id,
       orderId: checkout.order_id,

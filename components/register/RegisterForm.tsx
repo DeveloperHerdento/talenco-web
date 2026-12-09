@@ -28,6 +28,8 @@ import {
   type FormData,
 } from "@/lib/constants/register-form";
 
+const NAVBAR_OFFSET_PX = 100;
+
 if (typeof window !== "undefined") {
   const w = window as unknown as Record<string, unknown>;
   if (typeof w.__onTurnstileReady !== "function") {
@@ -182,7 +184,8 @@ export function RegisterForm({ locale }: { locale: string }) {
   const scrollToFormTop = () => {
     const el = formTopRef.current;
     if (!el) return;
-    const top = el.getBoundingClientRect().top + window.scrollY - 100; // clears the fixed navbar
+    const top =
+      el.getBoundingClientRect().top + window.scrollY - NAVBAR_OFFSET_PX;
     window.scrollTo({ top, behavior: "smooth" });
   };
 
@@ -266,7 +269,6 @@ export function RegisterForm({ locale }: { locale: string }) {
     scrollToFormTop();
   };
 
-  // Enter advances the step, except from buttons (which already handle their own click).
   const handleStepKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== "Enter") return;
     const target = e.target as HTMLElement;

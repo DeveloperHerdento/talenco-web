@@ -14,7 +14,6 @@ import {
 
 export function sendPaidEmail(to: string, fullName: string, statusUrl: string) {
   const safeName = htmlEscape(fullName);
-  // after() keeps the function alive for this send instead of a fire-and-forget promise.
   after(() =>
     resend.emails
       .send({

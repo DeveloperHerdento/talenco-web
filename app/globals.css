@@ -38,8 +38,6 @@
     transform: translateX(0);
   }
   to {
-    /* Track holds two identical copies of the content, so shifting exactly
-       half its width loops seamlessly back to the start. */
     transform: translateX(-50%);
   }
 }

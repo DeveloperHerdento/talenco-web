@@ -4,7 +4,6 @@ import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 import { env } from "@/lib/env";
 
-// In local development every check passes immediately — no Upstash calls, no setup required.
 const noop = { limit: async () => ({ success: true }) } as unknown as Ratelimit;
 
 const isDev = process.env.NODE_ENV === "development";
@@ -53,7 +52,6 @@ export const installmentCheckoutLimiter = make(
     }),
 );
 
-// Tight window — brute-force protection on the single shared admin password.
 export const adminLoginLimiter = make(
   () =>
     new Ratelimit({
@@ -72,9 +70,6 @@ export const statusLimiter = make(
     }),
 );
 
-// Applied only to requests that already failed the forward-signature check (see
-// app/api/payment/webhook/route.ts) — legitimate peeka deliveries never hit this limiter, so it
-// can stay tight without any risk of throttling real traffic.
 export const webhookLimiter = make(
   () =>
     new Ratelimit({

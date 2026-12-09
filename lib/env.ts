@@ -35,8 +35,6 @@ export const env = {
   upstashRedisToken: process.env.UPSTASH_REDIS_REST_TOKEN!,
   turnstileSecretKey: process.env.TURNSTILE_SECRET_KEY!,
   xenditSecretKey: process.env.XENDIT_SECRET_KEY!,
-  // Verifies the HMAC signature peeka (peekainsight.com) attaches when it relays a Xendit
-  // webhook to us — Xendit itself now calls peeka, not this app, directly (Netlify function limits).
   peekaForwardSecret: process.env.PEEKA_FORWARD_SECRET!,
   adminPassword: process.env.ADMIN_PASSWORD!,
   paymentServiceUrl: process.env.PAYMENT_SERVICE_URL!.replace(/\/+$/, ""),
@@ -46,6 +44,5 @@ export const env = {
     const u = process.env.NEXT_PUBLIC_APP_URL!;
     return u.startsWith("http") ? u : `https://${u}`;
   })(),
-  // Optional — when set, payment reconciliation problems email this address (see lib/alerts.ts).
   opsAlertEmail: process.env.OPS_ALERT_EMAIL || null,
 };

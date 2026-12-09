@@ -66,8 +66,6 @@ export default async function AdminPage() {
       error: regErr.message,
     });
 
-  // next_step = "payment" registrants are the only ones that ever get an installment_plans /
-  // installments row, so the payment-side lookups only need to run against that subset.
   const paymentRegs = (registrations ?? []).filter(
     (r) => r.next_step === "payment",
   );

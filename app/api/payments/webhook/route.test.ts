@@ -16,7 +16,6 @@ vi.mock("@/lib/ratelimit", () => ({
 }));
 vi.mock("@/lib/emails/payment", () => ({ sendPaidEmail: vi.fn() }));
 
-// Just enough of the supabase-js query builder for the webhook's three queries.
 vi.mock("@/lib/supabase", () => {
   const filtered = (filters: ((r: Row) => boolean)[]) =>
     db.registrations.filter((r) => filters.every((f) => f(r)));

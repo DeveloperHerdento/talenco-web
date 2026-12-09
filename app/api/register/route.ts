@@ -87,7 +87,6 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Never reveal honeypot detection to whatever filled it.
   const hp = (body as Record<string, unknown>)?._hp;
   if (typeof hp === "string" && hp.length > 0) {
     logger.warn("Register: honeypot triggered", { ip });
@@ -110,7 +109,6 @@ export async function POST(request: NextRequest) {
 
   const data = result.data;
 
-  // Per-email rate limit: prevents resubmitting the same address quickly from different IPs.
   const { success: emailAllowed } = await emailRegisterLimiter.limit(
     data.email,
   );
@@ -130,7 +128,6 @@ export async function POST(request: NextRequest) {
     data.turnstileToken === "__dev_bypass__" &&
     !sitekeyConfigured;
 
-  // Mirrors the client's dummy site key on localhost (RegisterForm.tsx).
   const isLocalDevRequest =
     process.env.NODE_ENV !== "production" &&
     isLocalHostname((request.headers.get("host") ?? "").split(":")[0]);
@@ -178,7 +175,6 @@ export async function POST(request: NextRequest) {
   }
 
   if (dupResult.data) {
-    // Generic message avoids confirming whether a specific email is in the system to an attacker.
     return Response.json(
       {
         error:
@@ -213,7 +209,6 @@ export async function POST(request: NextRequest) {
     .single();
 
   if (insertErr || !reg) {
-    // Postgres unique violation (23505): a concurrent request won the race for this email.
     if (insertErr?.code === "23505") {
       return Response.json(
         {
@@ -236,7 +231,6 @@ export async function POST(request: NextRequest) {
   const isPayment = data.nextStep === "payment";
   const statusUrl = `${env.appUrl}/${data.locale}/my?token=${reg.access_token}`;
 
-  // after() keeps the function alive for this send instead of a fire-and-forget promise.
   after(() =>
     resend.emails
       .send({
