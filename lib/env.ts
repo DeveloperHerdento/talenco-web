@@ -20,10 +20,18 @@ const REQUIRED_PUBLIC = [
   "NEXT_PUBLIC_APP_URL",
 ] as const;
 
+const isCiBuild =
+  process.env.GITHUB_ACTIONS === "true" &&
+  process.env.NEXT_PHASE === "phase-production-build";
+
 for (const key of [...REQUIRED_SERVER, ...REQUIRED_PUBLIC]) {
-  if (!process.env[key]) {
+  if (process.env[key]) continue;
+  if (!isCiBuild) {
     throw new Error(`Missing required environment variable: ${key}`);
   }
+  process.env[key] = key.endsWith("_URL")
+    ? "https://build-placeholder.invalid"
+    : "build-placeholder";
 }
 
 export const env = {
