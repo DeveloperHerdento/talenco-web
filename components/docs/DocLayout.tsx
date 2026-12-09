@@ -2,7 +2,10 @@ import type { ReactNode } from "react";
 import Navbar from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { DocHero } from "@/components/docs/DocHero";
-import { DocSidebarMobile, DocSidebarDesktop } from "@/components/docs/DocSidebar";
+import {
+  DocSidebarMobile,
+  DocSidebarDesktop,
+} from "@/components/docs/DocSidebar";
 import type { Dictionary } from "@/lib/i18n/dictionary";
 import type { Locale } from "@/lib/i18n/locales";
 
@@ -40,11 +43,19 @@ export function DocLayout({
 
               <div className="grid grid-cols-1 gap-4 pt-4 lg:grid-cols-[220px_1fr] lg:gap-12 lg:pt-0">
                 <DocSidebarDesktop items={navItems} />
-                <div className={`flex min-w-0 flex-col gap-10 ${contentClassName}`}>{children}</div>
+                <div
+                  className={`flex min-w-0 flex-col gap-10 ${contentClassName}`}
+                >
+                  {children}
+                </div>
               </div>
             </div>
           ) : (
-            <div className={`mx-auto flex w-full flex-col gap-10 ${contentClassName}`}>{children}</div>
+            <div
+              className={`mx-auto flex w-full flex-col gap-10 ${contentClassName}`}
+            >
+              {children}
+            </div>
           )}
         </div>
       </main>

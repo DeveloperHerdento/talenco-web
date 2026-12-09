@@ -14,7 +14,12 @@ type MobileDrawerProps = {
   locale: Locale;
 };
 
-export function MobileDrawer({ open, onClose, dict, locale }: MobileDrawerProps) {
+export function MobileDrawer({
+  open,
+  onClose,
+  dict,
+  locale,
+}: MobileDrawerProps) {
   return (
     <AnimatePresence>
       {open && (

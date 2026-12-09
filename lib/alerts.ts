@@ -7,14 +7,17 @@ import { logger } from "@/lib/logger";
 import { htmlEscape } from "@/lib/html";
 import { emailLogoHeader, emailLogoAttachment } from "@/lib/emails/layout";
 
-// Emails a human for payment states that need a manual look at the Xendit dashboard (amount
-// mismatches, ambiguous charges) — a log line nobody is tailing won't surface those. Alongside,
-// not instead of, the existing logger.error call. No-op if OPS_ALERT_EMAIL isn't configured.
-export function sendOpsAlert(subject: string, context: Record<string, unknown>) {
+export function sendOpsAlert(
+  subject: string,
+  context: Record<string, unknown>,
+) {
   if (!env.opsAlertEmail) return;
 
   const rows = Object.entries(context)
-    .map(([key, value]) => `<tr><td style="padding:4px 12px 4px 0;color:#64748b;white-space:nowrap">${htmlEscape(key)}</td><td style="padding:4px 0;font-family:monospace">${htmlEscape(String(value))}</td></tr>`)
+    .map(
+      ([key, value]) =>
+        `<tr><td style="padding:4px 12px 4px 0;color:#64748b;white-space:nowrap">${htmlEscape(key)}</td><td style="padding:4px 0;font-family:monospace">${htmlEscape(String(value))}</td></tr>`,
+    )
     .join("");
 
   after(() =>
@@ -33,6 +36,11 @@ export function sendOpsAlert(subject: string, context: Record<string, unknown>) 
           </div>
         `,
       })
-      .catch((err: unknown) => logger.error("Ops alert email failed to send", { error: String(err), subject }))
+      .catch((err: unknown) =>
+        logger.error("Ops alert email failed to send", {
+          error: String(err),
+          subject,
+        }),
+      ),
   );
 }

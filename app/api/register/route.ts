@@ -8,7 +8,10 @@ import { htmlEscape } from "@/lib/html";
 import { emailLogoHeader, emailLogoAttachment } from "@/lib/emails/layout";
 import { getClientIp } from "@/lib/request";
 import { logger } from "@/lib/logger";
-import { TURNSTILE_TEST_SECRET_KEY, isLocalHostname } from "@/lib/constants/turnstile";
+import {
+  TURNSTILE_TEST_SECRET_KEY,
+  isLocalHostname,
+} from "@/lib/constants/turnstile";
 
 const schema = z.object({
   email: z.string().trim().toLowerCase().email().max(254),
@@ -32,21 +35,30 @@ const schema = z.object({
   privacyConsent: z.literal(true),
 });
 
-async function verifyTurnstile(token: string, ip: string | null, secret: string): Promise<boolean> {
+async function verifyTurnstile(
+  token: string,
+  ip: string | null,
+  secret: string,
+): Promise<boolean> {
   try {
-    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        secret,
-        response: token,
-        ...(ip ? { remoteip: ip } : {}),
-      }),
-    });
+    const res = await fetch(
+      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          secret,
+          response: token,
+          ...(ip ? { remoteip: ip } : {}),
+        }),
+      },
+    );
     const data = await res.json();
     return data.success === true;
   } catch (err) {
-    logger.error("Register: Turnstile verification request failed", { error: String(err) });
+    logger.error("Register: Turnstile verification request failed", {
+      error: String(err),
+    });
     return false;
   }
 }
@@ -57,8 +69,11 @@ export async function POST(request: NextRequest) {
   const { success: allowed } = await registerLimiter.limit(ip);
   if (!allowed) {
     return Response.json(
-      { error: "リクエストが多すぎます。しばらくしてからもう一度お試しください。/ Too many requests. Please try again later." },
-      { status: 429 }
+      {
+        error:
+          "リクエストが多すぎます。しばらくしてからもう一度お試しください。/ Too many requests. Please try again later.",
+      },
+      { status: 429 },
     );
   }
 
@@ -66,30 +81,44 @@ export async function POST(request: NextRequest) {
   try {
     body = await request.json();
   } catch {
-    return Response.json({ error: "リクエストの形式が正しくありません。/ Invalid request body." }, { status: 400 });
+    return Response.json(
+      { error: "リクエストの形式が正しくありません。/ Invalid request body." },
+      { status: 400 },
+    );
   }
 
-  // Never reveal honeypot detection to whatever filled it.
   const hp = (body as Record<string, unknown>)?._hp;
   if (typeof hp === "string" && hp.length > 0) {
     logger.warn("Register: honeypot triggered", { ip });
-    return Response.json({ registrationId: "00000000-0000-0000-0000-000000000000" });
+    return Response.json({
+      registrationId: "00000000-0000-0000-0000-000000000000",
+    });
   }
 
   const result = schema.safeParse(body);
   if (!result.success) {
-    logger.warn("Register: validation failed", { ip, fields: result.error.flatten().fieldErrors });
-    return Response.json({ error: "入力内容に誤りがあります / Validation failed" }, { status: 400 });
+    logger.warn("Register: validation failed", {
+      ip,
+      fields: result.error.flatten().fieldErrors,
+    });
+    return Response.json(
+      { error: "入力内容に誤りがあります / Validation failed" },
+      { status: 400 },
+    );
   }
 
   const data = result.data;
 
-  // Per-email rate limit: prevents resubmitting the same address quickly from different IPs.
-  const { success: emailAllowed } = await emailRegisterLimiter.limit(data.email);
+  const { success: emailAllowed } = await emailRegisterLimiter.limit(
+    data.email,
+  );
   if (!emailAllowed) {
     return Response.json(
-      { error: "このメールアドレスでの登録は一時的に制限されています。/ Registration for this email is temporarily limited." },
-      { status: 429 }
+      {
+        error:
+          "このメールアドレスでの登録は一時的に制限されています。/ Registration for this email is temporarily limited.",
+      },
+      { status: 429 },
     );
   }
 
@@ -99,16 +128,27 @@ export async function POST(request: NextRequest) {
     data.turnstileToken === "__dev_bypass__" &&
     !sitekeyConfigured;
 
-  // Mirrors the client's dummy site key on localhost (RegisterForm.tsx).
   const isLocalDevRequest =
-    process.env.NODE_ENV !== "production" && isLocalHostname((request.headers.get("host") ?? "").split(":")[0]);
-  const turnstileSecret = isLocalDevRequest ? TURNSTILE_TEST_SECRET_KEY : env.turnstileSecretKey;
+    process.env.NODE_ENV !== "production" &&
+    isLocalHostname((request.headers.get("host") ?? "").split(":")[0]);
+  const turnstileSecret = isLocalDevRequest
+    ? TURNSTILE_TEST_SECRET_KEY
+    : env.turnstileSecretKey;
 
   const [turnstileOk, dupResult] = await Promise.all([
     isDevBypass
       ? Promise.resolve(true)
-      : verifyTurnstile(data.turnstileToken, ip === "unknown" ? null : ip, turnstileSecret),
-    supabase.from("registrations").select("id, status").eq("email", data.email).neq("status", "failed").maybeSingle(),
+      : verifyTurnstile(
+          data.turnstileToken,
+          ip === "unknown" ? null : ip,
+          turnstileSecret,
+        ),
+    supabase
+      .from("registrations")
+      .select("id, status")
+      .eq("email", data.email)
+      .neq("status", "failed")
+      .maybeSingle(),
   ]);
 
   if (!turnstileOk) {
@@ -117,26 +157,30 @@ export async function POST(request: NextRequest) {
         error:
           "セキュリティ確認に失敗しました。ページを再読み込みしてお試しください。/ Security check failed. Please reload the page and try again.",
       },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
   if (dupResult.error) {
-    logger.error("Register: duplicate check failed", { error: dupResult.error.message });
+    logger.error("Register: duplicate check failed", {
+      error: dupResult.error.message,
+    });
     return Response.json(
-      { error: "登録確認中にエラーが発生しました。/ An error occurred. Please try again." },
-      { status: 500 }
+      {
+        error:
+          "登録確認中にエラーが発生しました。/ An error occurred. Please try again.",
+      },
+      { status: 500 },
     );
   }
 
   if (dupResult.data) {
-    // Generic message avoids confirming whether a specific email is in the system to an attacker.
     return Response.json(
       {
         error:
           "このメールアドレスで既に受付を行っています。ご確認メールをご確認いただくか、LINEまたはWhatsAppにてお問い合わせください。/ A submission already exists for this email. Please check your inbox or contact us via LINE/WhatsApp.",
       },
-      { status: 409 }
+      { status: 409 },
     );
   }
 
@@ -165,30 +209,35 @@ export async function POST(request: NextRequest) {
     .single();
 
   if (insertErr || !reg) {
-    // Postgres unique violation (23505): a concurrent request won the race for this email.
     if (insertErr?.code === "23505") {
       return Response.json(
-        { error: "このメールアドレスで既に受付を行っています。/ A submission already exists for this email." },
-        { status: 409 }
+        {
+          error:
+            "このメールアドレスで既に受付を行っています。/ A submission already exists for this email.",
+        },
+        { status: 409 },
       );
     }
     logger.error("Register: insert failed", { error: insertErr?.message });
     return Response.json(
-      { error: "登録中にエラーが発生しました。/ An error occurred during registration." },
-      { status: 500 }
+      {
+        error:
+          "登録中にエラーが発生しました。/ An error occurred during registration.",
+      },
+      { status: 500 },
     );
   }
 
   const isPayment = data.nextStep === "payment";
   const statusUrl = `${env.appUrl}/${data.locale}/my?token=${reg.access_token}`;
 
-  // after() keeps the function alive for this send instead of a fire-and-forget promise.
   after(() =>
     resend.emails
       .send({
         from: `TalenCo <${env.resendFromEmail}>`,
         to: data.email,
-        subject: "【TalenCo】ご登録ありがとうございます / Registration Received",
+        subject:
+          "【TalenCo】ご登録ありがとうございます / Registration Received",
         attachments: [emailLogoAttachment],
         html: `
         <div style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:24px">
@@ -227,9 +276,19 @@ export async function POST(request: NextRequest) {
         </div>
       `,
       })
-      .catch((err: unknown) => logger.error("Resend: registration email failed", { error: String(err) }))
+      .catch((err: unknown) =>
+        logger.error("Resend: registration email failed", {
+          error: String(err),
+        }),
+      ),
   );
 
-  logger.info("Registration created", { registrationId: reg.id, nextStep: data.nextStep });
-  return Response.json({ registrationId: reg.id, accessToken: reg.access_token });
+  logger.info("Registration created", {
+    registrationId: reg.id,
+    nextStep: data.nextStep,
+  });
+  return Response.json({
+    registrationId: reg.id,
+    accessToken: reg.access_token,
+  });
 }

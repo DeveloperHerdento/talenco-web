@@ -11,7 +11,12 @@ type RevealProps = {
   delayMs?: number;
 };
 
-export function Reveal({ children, className, style, delayMs = 0 }: RevealProps) {
+export function Reveal({
+  children,
+  className,
+  style,
+  delayMs = 0,
+}: RevealProps) {
   return (
     <motion.div
       className={className}

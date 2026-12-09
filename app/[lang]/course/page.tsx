@@ -3,7 +3,10 @@ import type { Metadata } from "next";
 import Navbar from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { DocHero } from "@/components/docs/DocHero";
-import { DocSidebarMobile, DocSidebarDesktop } from "@/components/docs/DocSidebar";
+import {
+  DocSidebarMobile,
+  DocSidebarDesktop,
+} from "@/components/docs/DocSidebar";
 import { CourseOverview } from "@/components/course/CourseOverview";
 import { CourseSchemes } from "@/components/course/CourseSchemes";
 import { CourseSchedule } from "@/components/course/CourseSchedule";
@@ -20,7 +23,11 @@ export const metadata: Metadata = {
     "Full curriculum, schedule, fees, and course-by-course details of TalenCo's Global Career Starter Program.",
 };
 
-export default async function CoursePage({ params }: { params: Promise<{ lang: string }> }) {
+export default async function CoursePage({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const dict = await getDictionary(lang);

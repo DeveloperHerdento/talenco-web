@@ -57,7 +57,8 @@ const en: Dictionary = {
       },
       bipa: {
         title: "BIPA Class",
-        description: "Learn Indonesian language and cultural phrases. This class is associated with LBI FIB UI.",
+        description:
+          "Learn Indonesian language and cultural phrases. This class is associated with LBI FIB UI.",
       },
       digitalMarketing: {
         title: "Digital Marketing Class",
@@ -71,11 +72,13 @@ const en: Dictionary = {
       },
       culture: {
         title: "Indonesian Culture Class",
-        description: "Understand customs, traditions, and society. This class is associated with LBI FIB UI.",
+        description:
+          "Understand customs, traditions, and society. This class is associated with LBI FIB UI.",
       },
       weekendTrip: {
         title: "Weekend Trip",
-        description: "Enjoy an optional weekend island getaway to a beautiful destination (TBA).",
+        description:
+          "Enjoy an optional weekend island getaway to a beautiful destination (TBA).",
       },
     },
   },
@@ -85,19 +88,23 @@ const en: Dictionary = {
     items: {
       realProject: {
         label: "Real Project Experience",
-        description: "Work on real briefs with partner companies and build a portfolio that speaks for itself.",
+        description:
+          "Work on real briefs with partner companies and build a portfolio that speaks for itself.",
       },
       certificate: {
         label: "Certificate of Completion",
-        description: "Earn a recognized certificate that validates your skills to future employers.",
+        description:
+          "Earn a recognized certificate that validates your skills to future employers.",
       },
       knowledge: {
         label: "Knowledge & Applied Global Skills",
-        description: "Learn practical, globally relevant skills you can apply from day one on the job.",
+        description:
+          "Learn practical, globally relevant skills you can apply from day one on the job.",
       },
       network: {
         label: "International Friends & Network",
-        description: "Grow a network of peers and mentors across borders that lasts beyond the program.",
+        description:
+          "Grow a network of peers and mentors across borders that lasts beyond the program.",
       },
     },
   },
@@ -134,7 +141,11 @@ const en: Dictionary = {
     campusName: "Universitas Indonesia Campus",
     campusLocation: "Depok, Jakarta, Indonesia",
     body: "The program is proudly hosted at the prestigious Universitas Indonesia campus, providing our participants access to a world-class environment and a collaborative space designed for both cultural and professional growth.",
-    highlights: ["Modern Facilities", "Central Location", "Collaborative Spaces"],
+    highlights: [
+      "Modern Facilities",
+      "Central Location",
+      "Collaborative Spaces",
+    ],
   },
   faq: {
     eyebrow: "FAQ",
@@ -175,7 +186,8 @@ const en: Dictionary = {
   },
   cta: {
     heading: "Ready to Start Your [hl]Global Career[/hl]?",
-    subtitle: "Join hundreds of participants building real global career skills with TalenCo.",
+    subtitle:
+      "Join hundreds of participants building real global career skills with TalenCo.",
     ctaPrimary: "Register Now",
   },
   footer: {
@@ -212,7 +224,8 @@ const en: Dictionary = {
     },
     overview: {
       heading: "Overview",
-      subtitle: "Who TalenCo is, what we stand for, and what the Global Career Starter Program is all about.",
+      subtitle:
+        "Who TalenCo is, what we stand for, and what the Global Career Starter Program is all about.",
       section1Title: "Welcome Note",
       welcome1:
         "We believe that every individual has the potential to grow, contribute, and thrive when given the right opportunities and environment. At TalenCo, we are committed to providing impactful programs that not only enhance skills but also foster cross-cultural understanding and real-world readiness.",
@@ -237,7 +250,8 @@ const en: Dictionary = {
     },
     schemes: {
       heading: "Program Schemes",
-      subtitle: "The Global Career Starter Program is available in two schemes.",
+      subtitle:
+        "The Global Career Starter Program is available in two schemes.",
       scheme1Badge: "Scheme 1 — Online",
       scheme1Title: "September 2026 · Summer Break Window",
       scheme1Desc:
@@ -263,13 +277,22 @@ const en: Dictionary = {
       heading: "Program Schedule",
       subtitle:
         "A 2-week structured schedule combining classroom sessions, interactive activities, and group projects. Daily agenda: 09:00–11:00 BIPA · 11:00–14:00 English · 14:00–15:00 Digital Marketing · 15:00–16:00 Group Task · 16:00–17:00 Catch-Up Meeting.",
-      headers: ["Day", "Main Topic", "BIPA", "English", "Digital Marketing", "Group Task", "Catch-Up"],
+      headers: [
+        "Day",
+        "Main Topic",
+        "BIPA",
+        "English",
+        "Digital Marketing",
+        "Group Task",
+        "Catch-Up",
+      ],
       weekendTrip: "Day 6–7 · Weekend Trip (Add-On)",
       weekendReturn: "Day 13–14 · Weekend — Return to Japan",
     },
     registration: {
       heading: "How to Register",
-      subtitle: "Follow these steps to secure your spot, plus the terms that apply once you register.",
+      subtitle:
+        "Follow these steps to secure your spot, plus the terms that apply once you register.",
       sectionTitle: "Registration Steps",
       steps: [
         "Fill in the registration form (basic information, background, English level, and motivation).",
@@ -281,18 +304,22 @@ const en: Dictionary = {
       registrationFormBtn: "Registration Form",
       visaFormBtn: "Visa Application Form",
       termsSectionTitle: "Terms & Conditions",
-      termsItem1: "Registration is confirmed only after full payment is received.",
+      termsItem1:
+        "Registration is confirmed only after full payment is received.",
       termsItem2: "Participants must comply with program rules and schedule.",
       termsItem3:
         "Participants who have completed payment are required to fill in the visa application form. Failure to submit required documents by the deadline may result in forfeiture of the program fee.",
-      refundPrefix: "Refund or cancellation is allowed up to 30 days (H-30) before the program start date. See our",
+      refundPrefix:
+        "Refund or cancellation is allowed up to 30 days (H-30) before the program start date. See our",
       termsLinkLabel: "Terms & Conditions",
       refundSuffix: "for the full refund schedule.",
-      termsItem5: "The organizer reserves the right to make adjustments to the program if necessary.",
+      termsItem5:
+        "The organizer reserves the right to make adjustments to the program if necessary.",
     },
     curriculum: {
       heading: "Courses Curriculum & Details",
-      subtitle: "A day-by-day breakdown of every course in the program — objectives, materials, and outcomes.",
+      subtitle:
+        "A day-by-day breakdown of every course in the program — objectives, materials, and outcomes.",
       businessEnglish: {
         alt: "Business English course",
         title: "Business English",
@@ -336,7 +363,8 @@ const en: Dictionary = {
     },
     contact: {
       heading: "Questions about the program?",
-      infoLine: "Our team is ready to help on LINE or WhatsApp — reach out any time and we'll get back to you shortly.",
+      infoLine:
+        "Our team is ready to help on LINE or WhatsApp — reach out any time and we'll get back to you shortly.",
       chatButton: "Chat on WhatsApp",
       lineButton: "Chat on LINE",
     },
@@ -344,7 +372,8 @@ const en: Dictionary = {
   legal: {
     terms: {
       metaTitle: "Terms & Conditions - TalenCo",
-      metaDescription: "Terms and conditions governing the use of TalenCo's digital platform and services.",
+      metaDescription:
+        "Terms and conditions governing the use of TalenCo's digital platform and services.",
       title: "Terms & Conditions",
       lastUpdated: "Last updated: 31 August 2026",
       banner:
@@ -361,7 +390,8 @@ const en: Dictionary = {
       },
       definitions: {
         hgsTerm: "HGS",
-        hgsDesc: "PT Herdento Global Solusi, the principal legal entity owning and operating the services.",
+        hgsDesc:
+          "PT Herdento Global Solusi, the principal legal entity owning and operating the services.",
         hgsServicesTerm: "HGS Services",
         hgsServicesDesc:
           "All products, digital platforms (including TalenCo), career consultation services (such as GCSP), educational programs, and other integrated systems developed, managed, and operated under PT Herdento Global Solusi.",
@@ -380,28 +410,33 @@ const en: Dictionary = {
       },
       section1: {
         title: "General Provisions",
-        intro: "In these Terms and Conditions, the following terms have the meanings set out below.",
+        intro:
+          "In these Terms and Conditions, the following terms have the meanings set out below.",
       },
       section2: {
         title: "Overview of the TalenCo Ecosystem Services",
         intro:
           "The TalenCo ecosystem facilitates international education programs, career development, consulting, and other supporting services. Through this ecosystem, Users may:",
-        bullet1: "Register for and participate in various programs, classes, or consulting services offered;",
+        bullet1:
+          "Register for and participate in various programs, classes, or consulting services offered;",
         bullet2:
           "Access curricula, learning materials, or mentoring sessions through the Learning Management System (LMS) or other communication platforms; and/or",
-        bullet3: "Make payment transactions to secure a spot in certain services or events.",
+        bullet3:
+          "Make payment transactions to secure a spot in certain services or events.",
       },
       section3: {
         title: "User Registration and Data Accuracy",
         item1:
           "The User must independently complete the registration form and provide accurate, complete, and up-to-date information, including basic information, background, English proficiency level, and motivation.",
         item2:
-          "By clicking \"Agree\" or submitting registration data, the User grants TalenCo permission to collect, process, store, and use such data for academic profile evaluation, administrative communication via email or official electronic communication channels, and transfer to third parties for immigration and academic verification purposes.",
-        item3: "Failure to provide accurate data may result in disqualification from program participation.",
+          'By clicking "Agree" or submitting registration data, the User grants TalenCo permission to collect, process, store, and use such data for academic profile evaluation, administrative communication via email or official electronic communication channels, and transfer to third parties for immigration and academic verification purposes.',
+        item3:
+          "Failure to provide accurate data may result in disqualification from program participation.",
         privacyPrefix:
           "Collection, use, disclosure, and protection of the User's personal and sensitive data (including documents used for visa applications) are fully governed by our",
         privacyLinkLabel: "Privacy Policy",
-        privacySuffix: ". By submitting the registration form, the User is deemed to have read and agreed to it.",
+        privacySuffix:
+          ". By submitting the registration form, the User is deemed to have read and agreed to it.",
       },
       section4: {
         title: "Account Security & Limitation of Data Liability",
@@ -458,7 +493,8 @@ const en: Dictionary = {
     },
     privacy: {
       metaTitle: "Privacy Policy - TalenCo",
-      metaDescription: "How TalenCo collects, uses, and protects your personal information.",
+      metaDescription:
+        "How TalenCo collects, uses, and protects your personal information.",
       title: "Privacy Policy",
       lastUpdated: "Last updated: 31 August 2026",
       nav: {
@@ -478,8 +514,10 @@ const en: Dictionary = {
           "Ministries, embassies, or Immigration Authorities, where submission of identification and financial documents is mandatory for residence permits or visa eligibility. TalenCo is released from liability for further data management after lawful submission.",
       },
       rights: {
-        item1: "Request access to or copies of their personal data stored in the TalenCo system;",
-        item2: "Request updates or rectification of data proven to be inaccurate; and",
+        item1:
+          "Request access to or copies of their personal data stored in the TalenCo system;",
+        item2:
+          "Request updates or rectification of data proven to be inaccurate; and",
         item3:
           "Request deletion of data or withdraw communication consent (opt-out/unsubscribe) from marketing channels and official community groups.",
       },
@@ -504,7 +542,8 @@ const en: Dictionary = {
       },
       section4: {
         title: "Data Subject Rights",
-        intro: "Subject to applicable data protection laws, the User, as a data subject, has the legal right to:",
+        intro:
+          "Subject to applicable data protection laws, the User, as a data subject, has the legal right to:",
         footnote:
           "All requests to exercise these rights must be submitted in writing through TalenCo's official communication channels and are processed within a reasonable period in accordance with applicable law.",
       },

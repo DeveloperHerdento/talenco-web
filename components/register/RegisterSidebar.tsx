@@ -16,7 +16,12 @@ type RegisterSidebarProps = {
   onSelect: (index: number) => void;
 };
 
-export function RegisterSidebarMobile({ steps, current, maxStep, onSelect }: RegisterSidebarProps) {
+export function RegisterSidebarMobile({
+  steps,
+  current,
+  maxStep,
+  onSelect,
+}: RegisterSidebarProps) {
   const { hidden } = useScrollVisibility();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -24,7 +29,8 @@ export function RegisterSidebarMobile({ steps, current, maxStep, onSelect }: Reg
   useEffect(() => {
     if (!open) return;
     const onClickOutside = (e: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+      if (rootRef.current && !rootRef.current.contains(e.target as Node))
+        setOpen(false);
     };
     document.addEventListener("click", onClickOutside);
     return () => document.removeEventListener("click", onClickOutside);
@@ -47,7 +53,11 @@ export function RegisterSidebarMobile({ steps, current, maxStep, onSelect }: Reg
         className="flex w-full items-center justify-between gap-2 py-4 text-left text-sm font-semibold text-brand-blue"
       >
         {`${current + 1}. ${activeItem?.label}`}
-        <ChevronDown size={16} strokeWidth={2.25} className={`shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+        <ChevronDown
+          size={16}
+          strokeWidth={2.25}
+          className={`shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+        />
       </button>
 
       {open && (
@@ -76,7 +86,9 @@ export function RegisterSidebarMobile({ steps, current, maxStep, onSelect }: Reg
               >
                 <span
                   className={`flex size-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
-                    isDone || isActive ? "bg-brand-orange text-white" : "bg-[#ececec] text-black/40"
+                    isDone || isActive
+                      ? "bg-brand-orange text-white"
+                      : "bg-[#ececec] text-black/40"
                   }`}
                 >
                   {isDone ? "✓" : i + 1}
@@ -91,7 +103,12 @@ export function RegisterSidebarMobile({ steps, current, maxStep, onSelect }: Reg
   );
 }
 
-export function RegisterSidebarDesktop({ steps, current, maxStep, onSelect }: RegisterSidebarProps) {
+export function RegisterSidebarDesktop({
+  steps,
+  current,
+  maxStep,
+  onSelect,
+}: RegisterSidebarProps) {
   const { hidden } = useScrollVisibility();
 
   return (
@@ -124,14 +141,18 @@ export function RegisterSidebarDesktop({ steps, current, maxStep, onSelect }: Re
             )}
             <span
               className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold transition-colors ${
-                isDone || isActive ? "bg-brand-orange text-white" : "bg-[#ececec] text-black/40"
+                isDone || isActive
+                  ? "bg-brand-orange text-white"
+                  : "bg-[#ececec] text-black/40"
               }`}
             >
               {isDone ? "✓" : i + 1}
             </span>
             <span className="flex flex-col">
               {step.label}
-              <span className="text-xs font-normal text-black/40">{step.sublabel}</span>
+              <span className="text-xs font-normal text-black/40">
+                {step.sublabel}
+              </span>
             </span>
           </button>
         );

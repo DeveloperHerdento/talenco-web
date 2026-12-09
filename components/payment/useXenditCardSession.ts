@@ -1,9 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { XenditComponents as XenditComponentsType, XenditPaymentChannel } from "xendit-components-web";
+import type {
+  XenditComponents as XenditComponentsType,
+  XenditPaymentChannel,
+} from "xendit-components-web";
 
-export type CardSessionPhase = "idle" | "starting" | "card-form" | "submitting" | "confirming" | "error";
+export type CardSessionPhase =
+  "idle" | "starting" | "card-form" | "submitting" | "confirming" | "error";
 
 type ChargedAmount = { amount: number; currency: string };
 
@@ -11,12 +15,17 @@ type Options = {
   confirmPaid?: () => Promise<boolean>;
 };
 
-export function useXenditCardSession(onPaid: () => void, options: Options = {}) {
+export function useXenditCardSession(
+  onPaid: () => void,
+  options: Options = {},
+) {
   const { confirmPaid } = options;
   const [phase, setPhase] = useState<CardSessionPhase>("idle");
   const [error, setError] = useState("");
   const [ready, setReady] = useState(false);
-  const [chargedAmount, setChargedAmount] = useState<ChargedAmount | null>(null);
+  const [chargedAmount, setChargedAmount] = useState<ChargedAmount | null>(
+    null,
+  );
 
   const containerRef = useRef<HTMLDivElement>(null);
   const componentsRef = useRef<XenditComponentsType | null>(null);
@@ -24,7 +33,8 @@ export function useXenditCardSession(onPaid: () => void, options: Options = {}) 
 
   useEffect(() => {
     return () => {
-      if (channelElRef.current) componentsRef.current?.destroyComponent?.(channelElRef.current);
+      if (channelElRef.current)
+        componentsRef.current?.destroyComponent?.(channelElRef.current);
     };
   }, []);
 
@@ -37,7 +47,10 @@ export function useXenditCardSession(onPaid: () => void, options: Options = {}) 
       const json = await res.json();
 
       if (!res.ok) {
-        setError(json.error ?? "決済セッションの作成に失敗しました。/ Failed to start payment.");
+        setError(
+          json.error ??
+            "決済セッションの作成に失敗しました。/ Failed to start payment.",
+        );
         setPhase("idle");
         return;
       }
@@ -45,18 +58,25 @@ export function useXenditCardSession(onPaid: () => void, options: Options = {}) 
       setChargedAmount({ amount: json.amount, currency: json.currency });
 
       const { XenditComponents } = await import("xendit-components-web");
-      const components = new XenditComponents({ componentsSdkKey: json.componentsSdkKey });
+      const components = new XenditComponents({
+        componentsSdkKey: json.sdkKey,
+      });
       componentsRef.current = components;
 
       const handleInit = () => {
         if (!containerRef.current) {
-          setError("決済処理中にエラーが発生しました。/ Something went wrong during payment.");
+          setError(
+            "決済処理中にエラーが発生しました。/ Something went wrong during payment.",
+          );
           setPhase("error");
           return;
         }
-        const cardChannel = components.getActiveChannels({ filter: "CARDS" })[0] as XenditPaymentChannel | undefined;
-        // Falls back to the full channel picker if CARDS isn't active on the business account.
-        const el = cardChannel ? components.createChannelComponent(cardChannel) : components.createChannelPickerComponent();
+        const cardChannel = components.getActiveChannels({
+          filter: "CARDS",
+        })[0] as XenditPaymentChannel | undefined;
+        const el = cardChannel
+          ? components.createChannelComponent(cardChannel)
+          : components.createChannelPickerComponent();
         channelElRef.current = el;
         containerRef.current.replaceChildren(el);
         setPhase("card-form");
@@ -75,17 +95,21 @@ export function useXenditCardSession(onPaid: () => void, options: Options = {}) 
           onPaid();
         } else {
           setError(
-            "決済の確認に時間がかかっています。しばらくしてから登録状況ページでご確認ください。/ Payment confirmation is taking longer than expected. Please check your status page shortly."
+            "決済の確認に時間がかかっています。しばらくしてから登録状況ページでご確認ください。/ Payment confirmation is taking longer than expected. Please check your status page shortly.",
           );
           setPhase("card-form");
         }
       };
       const handleExpiredOrCanceled = () => {
-        setError("決済セッションの有効期限が切れました。もう一度お試しください。/ The payment session expired. Please try again.");
+        setError(
+          "決済セッションの有効期限が切れました。もう一度お試しください。/ The payment session expired. Please try again.",
+        );
         setPhase("idle");
       };
       const handleFatalError = () => {
-        setError("決済処理中にエラーが発生しました。/ Something went wrong during payment.");
+        setError(
+          "決済処理中にエラーが発生しました。/ Something went wrong during payment.",
+        );
         setPhase("card-form");
       };
 
@@ -93,10 +117,15 @@ export function useXenditCardSession(onPaid: () => void, options: Options = {}) 
       components.addEventListener("submission-ready", handleReady);
       components.addEventListener("submission-not-ready", handleNotReady);
       components.addEventListener("session-complete", handleComplete);
-      components.addEventListener("session-expired-or-canceled", handleExpiredOrCanceled);
+      components.addEventListener(
+        "session-expired-or-canceled",
+        handleExpiredOrCanceled,
+      );
       components.addEventListener("fatal-error", handleFatalError);
     } catch {
-      setError("ネットワークエラーが発生しました。再度お試しください。/ Network error. Please try again.");
+      setError(
+        "ネットワークエラーが発生しました。再度お試しください。/ Network error. Please try again.",
+      );
       setPhase("idle");
     }
   };

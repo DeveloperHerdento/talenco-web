@@ -1,6 +1,7 @@
 import { Award, Briefcase, Globe2, Users, type LucideIcon } from "lucide-react";
 
-export type BenefitKey = "realProject" | "certificate" | "knowledge" | "network";
+export type BenefitKey =
+  "realProject" | "certificate" | "knowledge" | "network";
 
 export type Benefit = {
   key: BenefitKey;

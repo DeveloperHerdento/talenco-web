@@ -13,7 +13,11 @@ export const metadata: Metadata = {
   description: "Global Career Starter Program への参加登録はこちらから。",
 };
 
-export default async function RegisterPage({ params }: { params: Promise<{ lang: string }> }) {
+export default async function RegisterPage({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const dict = await getDictionary(lang);
@@ -22,7 +26,10 @@ export default async function RegisterPage({ params }: { params: Promise<{ lang:
     <>
       <main className="flex min-h-screen w-full flex-col items-center bg-white">
         <Navbar dict={dict.nav} locale={lang as Locale} />
-        <DocHero title="参加登録 / Registration" meta="Global Career Starter Program" />
+        <DocHero
+          title="参加登録 / Registration"
+          meta="Global Career Starter Program"
+        />
 
         <div className="w-full px-4 py-10 md:px-8 md:py-14">
           <RegisterForm locale={lang} />

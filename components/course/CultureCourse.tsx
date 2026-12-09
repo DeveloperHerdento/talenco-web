@@ -7,6 +7,11 @@ export async function CultureCourse({ locale }: { locale: Locale }) {
   const t = dict.course.curriculum.culture;
 
   return (
-    <CurriculumSection id="curriculum-culture" number="5" title={t.title} paragraph={t.paragraph} />
+    <CurriculumSection
+      id="curriculum-culture"
+      number="5"
+      title={t.title}
+      paragraph={t.paragraph}
+    />
   );
 }

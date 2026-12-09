@@ -1,7 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faLine, faInstagram, faFacebook, faTiktok } from "@fortawesome/free-brands-svg-icons";
+import {
+  faLine,
+  faInstagram,
+  faFacebook,
+  faTiktok,
+} from "@fortawesome/free-brands-svg-icons";
 import { ChevronUp, Mail, Phone } from "lucide-react";
 import { NAV_LINKS, resolveNavHref } from "@/lib/constants/nav-links";
 import { Stagger, StaggerItem } from "@/components/ui/Stagger";
@@ -9,8 +14,16 @@ import type { Dictionary } from "@/lib/i18n/dictionary";
 import type { Locale } from "@/lib/i18n/locales";
 
 const SOCIALS = [
-  { label: "Instagram", href: "https://instagram.com/talencoid", icon: faInstagram },
-  { label: "Facebook", href: "https://facebook.com/talencoindonesia", icon: faFacebook },
+  {
+    label: "Instagram",
+    href: "https://instagram.com/talencoid",
+    icon: faInstagram,
+  },
+  {
+    label: "Facebook",
+    href: "https://facebook.com/talencoindonesia",
+    icon: faFacebook,
+  },
   { label: "TikTok", href: "https://tiktok.com/@talencoid", icon: faTiktok },
 ];
 
@@ -33,9 +46,17 @@ export function Footer({ nav, dict, locale }: FooterProps) {
         >
           <StaggerItem className="flex flex-col gap-4 sm:col-span-2">
             <div className="flex justify-start">
-              <Image src="/assets/logotype-talenco.svg" alt="TalenCo" width={149} height={40} className="h-10 w-auto" />
+              <Image
+                src="/assets/logotype-talenco.svg"
+                alt="TalenCo"
+                width={149}
+                height={40}
+                className="h-10 w-auto"
+              />
             </div>
-            <p className="max-w-md text-sm font-light text-white/50">{dict.tagline}</p>
+            <p className="max-w-md text-sm font-light text-white/50">
+              {dict.tagline}
+            </p>
             <div className="mt-1 flex items-center gap-2.5">
               {SOCIALS.map((social) => (
                 <a
@@ -46,14 +67,20 @@ export function Footer({ nav, dict, locale }: FooterProps) {
                   aria-label={social.label}
                   className="flex size-10 items-center justify-center rounded-full border border-white/15 text-white/80 transition-colors hover:border-brand-blue/40 hover:text-brand-blue"
                 >
-                  <FontAwesomeIcon icon={social.icon} className="size-4.5" aria-hidden="true" />
+                  <FontAwesomeIcon
+                    icon={social.icon}
+                    className="size-4.5"
+                    aria-hidden="true"
+                  />
                 </a>
               ))}
             </div>
           </StaggerItem>
 
           <StaggerItem className="flex flex-col gap-4">
-            <h4 className="text-sm font-semibold tracking-wide text-white uppercase">{dict.quickLinksHeading}</h4>
+            <h4 className="text-sm font-semibold tracking-wide text-white uppercase">
+              {dict.quickLinksHeading}
+            </h4>
             <ul className="flex flex-col gap-2.5">
               {NAV_LINKS.map((link) => (
                 <li key={link.href}>
@@ -68,8 +95,14 @@ export function Footer({ nav, dict, locale }: FooterProps) {
             </ul>
           </StaggerItem>
 
-          <StaggerItem id="contact" className="flex flex-col gap-4" duration={0.65}>
-            <h4 className="text-sm font-semibold tracking-wide text-white uppercase">{dict.contactHeading}</h4>
+          <StaggerItem
+            id="contact"
+            className="flex flex-col gap-4"
+            duration={0.65}
+          >
+            <h4 className="text-sm font-semibold tracking-wide text-white uppercase">
+              {dict.contactHeading}
+            </h4>
             <ul className="flex flex-col gap-3 text-sm text-white/60">
               <li>
                 <a
@@ -98,7 +131,11 @@ export function Footer({ nav, dict, locale }: FooterProps) {
                   rel="noopener noreferrer"
                   className="flex min-w-0 items-center gap-2 transition-colors hover:text-brand-blue"
                 >
-                  <FontAwesomeIcon icon={faLine} className="size-4.75 shrink-0" aria-hidden="true" />
+                  <FontAwesomeIcon
+                    icon={faLine}
+                    className="size-4.75 shrink-0"
+                    aria-hidden="true"
+                  />
                   {dict.lineOfficialAccount}
                 </a>
               </li>
@@ -109,7 +146,11 @@ export function Footer({ nav, dict, locale }: FooterProps) {
                   rel="noopener noreferrer"
                   className="flex min-w-0 items-center gap-2 transition-colors hover:text-brand-blue"
                 >
-                  <FontAwesomeIcon icon={faLine} className="size-4.75 shrink-0" aria-hidden="true" />
+                  <FontAwesomeIcon
+                    icon={faLine}
+                    className="size-4.75 shrink-0"
+                    aria-hidden="true"
+                  />
                   {dict.lineId}
                 </a>
               </li>
@@ -119,7 +160,7 @@ export function Footer({ nav, dict, locale }: FooterProps) {
 
         <div className="border-t border-white/10">
           <div className="mx-auto flex w-full max-w-[1240px] flex-col items-center justify-between gap-4 px-4 py-6 sm:flex-row md:px-8">
-            <p className="text-xs text-white/60">
+            <p className="text-xs text-center sm:text-left text-white/60">
               © {year} TalenCo. {dict.rightsReserved}{" "}
               <a
                 href="https://herdento.com"
@@ -131,15 +172,28 @@ export function Footer({ nav, dict, locale }: FooterProps) {
               </a>
             </p>
             <div className="flex items-center gap-5 text-xs text-white/60">
-              <Link href={`/${locale}/privacy`} className="transition-colors hover:text-brand-blue">
+              <Link
+                href={`/${locale}/privacy`}
+                className="transition-colors hover:text-brand-blue"
+              >
                 {dict.privacyPolicy}
               </Link>
-              <Link href={`/${locale}/terms`} className="transition-colors hover:text-brand-blue">
+              <Link
+                href={`/${locale}/terms`}
+                className="transition-colors hover:text-brand-blue"
+              >
                 {dict.termsOfService}
               </Link>
-              <a href="#top" className="flex items-center gap-1 transition-colors hover:text-brand-blue">
+              <a
+                href="#top"
+                className="flex items-center gap-1 transition-colors hover:text-brand-blue"
+              >
                 {dict.backToTop}
-                <ChevronUp size={14} strokeWidth={2} className="text-brand-orange" />
+                <ChevronUp
+                  size={14}
+                  strokeWidth={2}
+                  className="text-brand-orange"
+                />
               </a>
             </div>
           </div>

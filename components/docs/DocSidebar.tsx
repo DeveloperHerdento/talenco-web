@@ -18,14 +18,18 @@ function useActiveSection(items: DocSidebarItem[]) {
 
   useEffect(() => {
     const ids = items.map((item) => item.href.slice(1));
-    const sections = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => el !== null);
+    const sections = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
     if (sections.length === 0) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries.filter((entry) => entry.isIntersecting);
         if (visible.length === 0) return;
-        const topMost = visible.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        const topMost = visible.sort(
+          (a, b) => a.boundingClientRect.top - b.boundingClientRect.top,
+        )[0];
         setActive(topMost.target.id);
       },
       { rootMargin: "-120px 0px -60% 0px", threshold: 0 },
@@ -47,13 +51,15 @@ export function DocSidebarMobile({ items }: DocSidebarProps) {
   useEffect(() => {
     if (!open) return;
     const onClickOutside = (e: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+      if (rootRef.current && !rootRef.current.contains(e.target as Node))
+        setOpen(false);
     };
     document.addEventListener("click", onClickOutside);
     return () => document.removeEventListener("click", onClickOutside);
   }, [open]);
 
-  const activeItem = items.find((item) => item.href.slice(1) === active) ?? items[0];
+  const activeItem =
+    items.find((item) => item.href.slice(1) === active) ?? items[0];
 
   return (
     <div
@@ -70,7 +76,11 @@ export function DocSidebarMobile({ items }: DocSidebarProps) {
         className="flex w-full items-center justify-between gap-2 py-4 text-left text-sm font-semibold text-brand-blue"
       >
         {activeItem?.label}
-        <ChevronDown size={16} strokeWidth={2.25} className={`shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+        <ChevronDown
+          size={16}
+          strokeWidth={2.25}
+          className={`shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+        />
       </button>
 
       {open && (
@@ -84,7 +94,9 @@ export function DocSidebarMobile({ items }: DocSidebarProps) {
                 href={item.href}
                 onClick={() => setOpen(false)}
                 className={`rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-                  isActive ? "bg-[#eaf3ff] text-brand-blue" : "text-black/70 hover:bg-[#f7f9fc]"
+                  isActive
+                    ? "bg-[#eaf3ff] text-brand-blue"
+                    : "text-black/70 hover:bg-[#f7f9fc]"
                 }`}
               >
                 {item.label}
@@ -97,9 +109,6 @@ export function DocSidebarMobile({ items }: DocSidebarProps) {
   );
 }
 
-// Rendered as the sidebar column inside the grid — its cell stretches to the
-// tall content column next to it, so sticky works fine here without the
-// same restructuring the mobile bar needs.
 export function DocSidebarDesktop({ items }: DocSidebarProps) {
   const { hidden } = useScrollVisibility();
   const active = useActiveSection(items);
@@ -119,7 +128,9 @@ export function DocSidebarDesktop({ items }: DocSidebarProps) {
             key={item.href}
             href={item.href}
             className={`relative rounded-lg px-4 py-2.5 text-sm font-medium transition-colors ${
-              isActive ? "bg-[#eaf3ff] text-brand-blue" : "text-black/60 hover:bg-[#f7f9fc] hover:text-black"
+              isActive
+                ? "bg-[#eaf3ff] text-brand-blue"
+                : "text-black/60 hover:bg-[#f7f9fc] hover:text-black"
             }`}
           >
             {isActive && (

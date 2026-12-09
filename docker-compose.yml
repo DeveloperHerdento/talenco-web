@@ -1,0 +1,21 @@
+services:
+  web:
+    image: ${IMAGE:?set IMAGE in .env}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: "3000"
+    ports:
+      - "127.0.0.1:${PORT:?set PORT in .env}:3000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      retries: 3
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]

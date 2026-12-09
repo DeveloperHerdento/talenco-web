@@ -11,7 +11,9 @@ describe("timingSafeStringEqual", () => {
   });
 
   it("returns false for strings of different length, without throwing", () => {
-    expect(() => timingSafeStringEqual("short", "a-much-longer-string")).not.toThrow();
+    expect(() =>
+      timingSafeStringEqual("short", "a-much-longer-string"),
+    ).not.toThrow();
     expect(timingSafeStringEqual("short", "a-much-longer-string")).toBe(false);
   });
 

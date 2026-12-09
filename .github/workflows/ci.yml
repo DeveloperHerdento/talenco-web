@@ -1,0 +1,10 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+permissions:
+  contents: read
+jobs:
+  ci:
+    uses: DeveloperHerdento/.github/.github/workflows/ci-node.yml@v1

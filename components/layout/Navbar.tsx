@@ -26,10 +26,14 @@ export default function Navbar({ dict, locale }: NavbarProps) {
 
   const headerPaddingClass = isTransparent ? "pt-2" : "pt-0";
   const barBgClass = `${isTransparent ? "bg-transparent" : "bg-white"} lg:bg-white`;
-  const barShadowClass = scrolled && !drawerOpen ? "shadow-lg shadow-black/10" : "";
+  const barShadowClass =
+    scrolled && !drawerOpen ? "shadow-lg shadow-black/10" : "";
   const logoFilterClass = isTransparent ? "brightness-0 invert" : "";
   const iconColorClass = isTransparent ? "text-white" : "text-brand-orange";
-  const hideClass = hidden && !drawerOpen ? "-translate-y-[calc(100%+1.5rem)]" : "translate-y-0";
+  const hideClass =
+    hidden && !drawerOpen
+      ? "-translate-y-[calc(100%+1.5rem)]"
+      : "translate-y-0";
 
   return (
     <header
@@ -48,7 +52,11 @@ export default function Navbar({ dict, locale }: NavbarProps) {
 
         <nav className="hidden items-center gap-8 text-sm text-black lg:flex">
           {NAV_LINKS.map((link, index) => (
-            <FadeUp key={link.href} delayMs={NAVBAR_START_MS + 60 + index * 40} durationMs={300}>
+            <FadeUp
+              key={link.href}
+              delayMs={NAVBAR_START_MS + 60 + index * 40}
+              durationMs={300}
+            >
               <a
                 href={resolveNavHref(link.href, locale)}
                 className="group relative py-1 transition-colors hover:text-brand-blue"
@@ -77,7 +85,10 @@ export default function Navbar({ dict, locale }: NavbarProps) {
           aria-label={drawerOpen ? dict.closeMenu : dict.openMenu}
           onClick={() => setDrawerOpen((v) => !v)}
           className={`animate-fade-up flex h-10 w-10 items-center justify-center opacity-0 transition-colors duration-300 lg:hidden ${iconColorClass}`}
-          style={{ animationDelay: `${NAVBAR_START_MS + 60}ms`, animationDuration: "300ms" }}
+          style={{
+            animationDelay: `${NAVBAR_START_MS + 60}ms`,
+            animationDuration: "300ms",
+          }}
         >
           <AnimatePresence mode="wait" initial={false}>
             {drawerOpen ? (
@@ -106,7 +117,12 @@ export default function Navbar({ dict, locale }: NavbarProps) {
           </AnimatePresence>
         </button>
 
-        <MobileDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} dict={dict} locale={locale} />
+        <MobileDrawer
+          open={drawerOpen}
+          onClose={() => setDrawerOpen(false)}
+          dict={dict}
+          locale={locale}
+        />
       </div>
     </header>
   );

@@ -1,13 +1,20 @@
 import "server-only";
 
 import { env } from "@/lib/env";
-import { XenditApiError } from "@/lib/xendit";
 
-export { XenditApiError };
+export class XenditApiError extends Error {
+  constructor(
+    message: string,
+    public status: number,
+    public body: unknown,
+  ) {
+    super(message);
+    this.name = "XenditApiError";
+  }
+}
 
 const XENDIT_API_BASE = "https://api.xendit.co";
 
-// Required by every v3 Payments API endpoint — requests without it are rejected.
 const API_VERSION = "2024-11-11";
 
 function paymentsApiHeaders(): Record<string, string> {
@@ -20,7 +27,7 @@ function paymentsApiHeaders(): Record<string, string> {
 
 export type InstallmentChargeResult = {
   paymentRequestId: string;
-  status: string; // "SUCCEEDED" | "FAILED" | "PENDING"
+  status: "SUCCEEDED" | "FAILED" | "PENDING";
 };
 
 type ChargeInstallmentParams = {
@@ -30,7 +37,9 @@ type ChargeInstallmentParams = {
   paymentTokenId: string;
 };
 
-export async function chargeInstallmentToken(params: ChargeInstallmentParams): Promise<InstallmentChargeResult> {
+export async function chargeInstallmentToken(
+  params: ChargeInstallmentParams,
+): Promise<InstallmentChargeResult> {
   const res = await fetch(`${XENDIT_API_BASE}/v3/payment_requests`, {
     method: "POST",
     headers: paymentsApiHeaders(),
@@ -53,7 +62,11 @@ export async function chargeInstallmentToken(params: ChargeInstallmentParams): P
   const body = await res.json();
 
   if (!res.ok) {
-    throw new XenditApiError(body?.message ?? "Xendit installment charge failed", res.status, body);
+    throw new XenditApiError(
+      body?.message ?? "Xendit installment charge failed",
+      res.status,
+      body,
+    );
   }
 
   return {

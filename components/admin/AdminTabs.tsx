@@ -2,13 +2,29 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { CheckCircle2, Clock, CreditCard, MessageCircleQuestion, Wallet } from "lucide-react";
+import {
+  CheckCircle2,
+  Clock,
+  CreditCard,
+  MessageCircleQuestion,
+  Wallet,
+} from "lucide-react";
 import { AdminTable } from "@/components/admin/AdminTable";
-import { InquiriesTable, type Inquiry } from "@/components/admin/InquiriesTable";
+import {
+  InquiriesTable,
+  type Inquiry,
+} from "@/components/admin/InquiriesTable";
 import type { Registration } from "@/components/admin/RegistrationRow";
-import type { RegistrationStatusKey, AdminInstallmentRow } from "@/lib/admin/status";
+import type {
+  RegistrationStatusKey,
+  AdminInstallmentRow,
+} from "@/lib/admin/status";
 
-type PaymentRow = { reg: Registration; hasPlan: boolean; installments: AdminInstallmentRow[] };
+type PaymentRow = {
+  reg: Registration;
+  hasPlan: boolean;
+  installments: AdminInstallmentRow[];
+};
 
 type Stats = {
   fullPaidCount: number;
@@ -21,18 +37,31 @@ type Stats = {
 
 type Tab = "payments" | "inquiries";
 
-export function AdminTabs({ paymentRows, inquiryRows, stats }: { paymentRows: PaymentRow[]; inquiryRows: Inquiry[]; stats: Stats }) {
+export function AdminTabs({
+  paymentRows,
+  inquiryRows,
+  stats,
+}: {
+  paymentRows: PaymentRow[];
+  inquiryRows: Inquiry[];
+  stats: Stats;
+}) {
   const [tab, setTab] = useState<Tab>("payments");
 
-  // Lifted out of each table so search/filter survive switching tabs and back.
   const [paymentSearch, setPaymentSearch] = useState("");
-  const [paymentStatus, setPaymentStatus] = useState<RegistrationStatusKey | "all">("all");
+  const [paymentStatus, setPaymentStatus] = useState<
+    RegistrationStatusKey | "all"
+  >("all");
   const [inquirySearch, setInquirySearch] = useState("");
 
   return (
     <div className="flex flex-col gap-6">
       <div className="inline-flex w-fit gap-2 rounded-xl border border-[#ececec] bg-white p-1 shadow-sm">
-        <TabButton active={tab === "payments"} onClick={() => setTab("payments")} icon={<CreditCard size={15} aria-hidden="true" />}>
+        <TabButton
+          active={tab === "payments"}
+          onClick={() => setTab("payments")}
+          icon={<CreditCard size={15} aria-hidden="true" />}
+        >
           Payments <span className="text-black/35">· {paymentRows.length}</span>
         </TabButton>
         <TabButton
@@ -40,7 +69,8 @@ export function AdminTabs({ paymentRows, inquiryRows, stats }: { paymentRows: Pa
           onClick={() => setTab("inquiries")}
           icon={<MessageCircleQuestion size={15} aria-hidden="true" />}
         >
-          Inquiries <span className="text-black/35">· {inquiryRows.length}</span>
+          Inquiries{" "}
+          <span className="text-black/35">· {inquiryRows.length}</span>
         </TabButton>
       </div>
 
@@ -75,7 +105,8 @@ export function AdminTabs({ paymentRows, inquiryRows, stats }: { paymentRows: Pa
               />
             </div>
             <p className="text-xs text-black/35">
-              Only counts registrations that picked full payment or an installment plan — {paymentRows.length} total.
+              Only counts registrations that picked full payment or an
+              installment plan — {paymentRows.length} total.
             </p>
 
             <AdminTable
@@ -94,7 +125,11 @@ export function AdminTabs({ paymentRows, inquiryRows, stats }: { paymentRows: Pa
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
           >
-            <InquiriesTable rows={inquiryRows} search={inquirySearch} onSearchChange={setInquirySearch} />
+            <InquiriesTable
+              rows={inquiryRows}
+              search={inquirySearch}
+              onSearchChange={setInquirySearch}
+            />
           </motion.div>
         )}
       </AnimatePresence>
@@ -118,7 +153,9 @@ function TabButton({
       type="button"
       onClick={onClick}
       className={`flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors ${
-        active ? "bg-brand-blue/10 text-brand-blue" : "text-black/50 hover:text-black/70"
+        active
+          ? "bg-brand-blue/10 text-brand-blue"
+          : "text-black/50 hover:text-black/70"
       }`}
     >
       {icon}
@@ -144,7 +181,9 @@ function StatCard({
     <div className="flex items-center gap-4 rounded-2xl border border-[#ececec] bg-white p-5 shadow-sm">
       <span
         className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${
-          alert ? "bg-brand-orange/10 text-brand-orange" : "bg-brand-blue/10 text-brand-blue"
+          alert
+            ? "bg-brand-orange/10 text-brand-orange"
+            : "bg-brand-blue/10 text-brand-blue"
         }`}
       >
         {icon}
@@ -152,11 +191,15 @@ function StatCard({
       <div>
         <p className="text-2xl font-bold text-black">
           {value}
-          {total !== undefined && <span className="text-base font-medium text-black/40"> / {total}</span>}
+          {total !== undefined && (
+            <span className="text-base font-medium text-black/40">
+              {" "}
+              / {total}
+            </span>
+          )}
         </p>
         <p className="text-sm text-black/50">{label}</p>
       </div>
     </div>
   );
 }
-

@@ -18,8 +18,11 @@ export async function POST(request: NextRequest) {
   const { success: allowed } = await installmentCheckoutLimiter.limit(ip);
   if (!allowed) {
     return Response.json(
-      { error: "リクエストが多すぎます。しばらくしてからもう一度お試しください。/ Too many requests. Please try again later." },
-      { status: 429 }
+      {
+        error:
+          "リクエストが多すぎます。しばらくしてからもう一度お試しください。/ Too many requests. Please try again later.",
+      },
+      { status: 429 },
     );
   }
 
@@ -27,12 +30,18 @@ export async function POST(request: NextRequest) {
   try {
     body = await request.json();
   } catch {
-    return Response.json({ error: "リクエストの形式が正しくありません。/ Invalid request body." }, { status: 400 });
+    return Response.json(
+      { error: "リクエストの形式が正しくありません。/ Invalid request body." },
+      { status: 400 },
+    );
   }
 
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
-    return Response.json({ error: "入力内容に誤りがあります / Validation failed" }, { status: 400 });
+    return Response.json(
+      { error: "入力内容に誤りがあります / Validation failed" },
+      { status: 400 },
+    );
   }
 
   const { accessToken, mode } = parsed.data;
@@ -44,7 +53,10 @@ export async function POST(request: NextRequest) {
     .maybeSingle();
 
   if (fetchErr || !reg) {
-    return Response.json({ error: "登録情報が見つかりませんでした。/ Registration not found." }, { status: 404 });
+    return Response.json(
+      { error: "登録情報が見つかりませんでした。/ Registration not found." },
+      { status: 404 },
+    );
   }
 
   const { data: plan, error: planErr } = await supabase
@@ -54,17 +66,25 @@ export async function POST(request: NextRequest) {
     .maybeSingle();
 
   if (planErr || !plan) {
-    return Response.json({ error: "分割払いプランが見つかりませんでした。/ Installment plan not found." }, { status: 404 });
+    return Response.json(
+      {
+        error:
+          "分割払いプランが見つかりませんでした。/ Installment plan not found.",
+      },
+      { status: 404 },
+    );
   }
 
   if (!plan.payment_token_id) {
     return Response.json(
-      { error: "カード情報がまだ保存されていません。/ No saved card on file yet — pay installment 1 first." },
-      { status: 409 }
+      {
+        error:
+          "カード情報がまだ保存されていません。/ No saved card on file yet — pay installment 1 first.",
+      },
+      { status: 409 },
     );
   }
 
-  // Amount is derived from unpaid rows server-side — never accepted from the client.
   const { data: unpaid, error: unpaidErr } = await supabase
     .from("installments")
     .select("id, installment_no, amount")
@@ -73,12 +93,21 @@ export async function POST(request: NextRequest) {
     .order("installment_no", { ascending: true });
 
   if (unpaidErr) {
-    logger.error("Installment charge-now: lookup failed", { error: unpaidErr.message, planId: plan.id });
-    return Response.json({ error: "エラーが発生しました。/ Something went wrong." }, { status: 500 });
+    logger.error("Installment charge-now: lookup failed", {
+      error: unpaidErr.message,
+      planId: plan.id,
+    });
+    return Response.json(
+      { error: "エラーが発生しました。/ Something went wrong." },
+      { status: 500 },
+    );
   }
 
   if (!unpaid || unpaid.length === 0) {
-    return Response.json({ error: "未払いの分割払いはありません。/ Nothing left to pay." }, { status: 409 });
+    return Response.json(
+      { error: "未払いの分割払いはありません。/ Nothing left to pay." },
+      { status: 409 },
+    );
   }
 
   const targets = mode === "next" ? unpaid.slice(0, 1) : unpaid;
@@ -100,7 +129,10 @@ export async function POST(request: NextRequest) {
       500: "エラーが発生しました。/ Something went wrong.",
       502: "決済に失敗しました。/ The charge failed. We'll follow up shortly.",
     };
-    return Response.json({ error: messages[result.status] }, { status: result.status });
+    return Response.json(
+      { error: messages[result.status] },
+      { status: result.status },
+    );
   }
 
   logger.info("Installment charge-now initiated", {
@@ -111,6 +143,9 @@ export async function POST(request: NextRequest) {
     paymentRequestId: result.paymentRequestId,
   });
 
-  // The webhook (payment.capture), not this response, is what marks rows paid/manual_pending.
-  return Response.json({ paymentRequestId: result.paymentRequestId, status: result.status, amount: totalAmount });
+  return Response.json({
+    paymentRequestId: result.paymentRequestId,
+    status: result.status,
+    amount: totalAmount,
+  });
 }

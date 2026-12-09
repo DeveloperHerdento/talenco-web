@@ -8,7 +8,13 @@ type FadeUpProps = {
   as?: "span" | "div";
 };
 
-export function FadeUp({ children, delayMs = 0, durationMs = 700, className = "", as = "span" }: FadeUpProps) {
+export function FadeUp({
+  children,
+  delayMs = 0,
+  durationMs = 700,
+  className = "",
+  as = "span",
+}: FadeUpProps) {
   const Tag = as;
   const needsInlineBlock = as === "span" && !className.includes("block");
   const displayClass = needsInlineBlock ? "inline-block" : "";
@@ -16,7 +22,10 @@ export function FadeUp({ children, delayMs = 0, durationMs = 700, className = ""
   return (
     <Tag
       className={`animate-fade-up ${displayClass} opacity-0 ${className}`}
-      style={{ animationDelay: `${delayMs}ms`, animationDuration: `${durationMs}ms` }}
+      style={{
+        animationDelay: `${delayMs}ms`,
+        animationDuration: `${durationMs}ms`,
+      }}
     >
       {children}
     </Tag>

@@ -1,4 +1,11 @@
-export type NavLinkKey = "about" | "programs" | "schedule" | "article" | "courseGuide" | "faq" | "contact";
+export type NavLinkKey =
+  | "about"
+  | "programs"
+  | "schedule"
+  | "article"
+  | "courseGuide"
+  | "faq"
+  | "contact";
 
 export type NavLink = {
   key: NavLinkKey;

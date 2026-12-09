@@ -25,10 +25,17 @@ export function FAQ({ dict }: { dict: Dictionary["faq"] }) {
     <section id="faq" className="w-full py-14 md:py-18 lg:py-20">
       <div className="mx-auto grid w-full max-w-[1240px] grid-cols-1 gap-10 px-4 md:px-8 lg:grid-cols-3 lg:gap-16">
         <Reveal className="flex flex-col gap-5 text-center lg:col-span-1 lg:items-start lg:text-left">
-          <SectionHeading eyebrow={dict.eyebrow} title={dict.title} subtitle={dict.subtitle} />
+          <SectionHeading
+            eyebrow={dict.eyebrow}
+            title={dict.title}
+            subtitle={dict.subtitle}
+          />
         </Reveal>
 
-        <Stagger staggerDelay={0.08} className="flex w-full flex-col lg:col-span-2">
+        <Stagger
+          staggerDelay={0.08}
+          className="flex w-full flex-col lg:col-span-2"
+        >
           {FAQ_KEYS.map((key) => {
             const item = dict.items[key];
             const isOpen = openKeys.has(key);
@@ -40,13 +47,19 @@ export function FAQ({ dict }: { dict: Dictionary["faq"] }) {
                   aria-expanded={isOpen}
                   className="flex w-full items-center justify-between gap-6 py-6 text-left"
                 >
-                  <span className="text-base font-semibold text-black md:text-lg">{item.question}</span>
+                  <span className="text-base font-semibold text-black md:text-lg">
+                    {item.question}
+                  </span>
                   <motion.span
                     animate={{ rotate: isOpen ? 180 : 0 }}
                     transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                     className="flex size-8 shrink-0 items-center justify-center rounded-full border-[0.5px] border-[#e0e0e0] bg-white"
                   >
-                    <ChevronDown size={14} strokeWidth={1.75} className="text-black" />
+                    <ChevronDown
+                      size={14}
+                      strokeWidth={1.75}
+                      className="text-black"
+                    />
                   </motion.span>
                 </button>
 
@@ -59,7 +72,9 @@ export function FAQ({ dict }: { dict: Dictionary["faq"] }) {
                       transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                       className="overflow-hidden"
                     >
-                      <p className="pb-6 text-sm leading-relaxed text-black/60 md:text-base">{item.answer}</p>
+                      <p className="pb-6 text-sm leading-relaxed text-black/60 md:text-base">
+                        {item.answer}
+                      </p>
                     </motion.div>
                   )}
                 </AnimatePresence>

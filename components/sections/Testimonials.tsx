@@ -91,7 +91,11 @@ function TestimonialVideo({ caption }: { caption: string }) {
             onClick={() => videoRef.current?.play()}
             className="bg-brand-orange absolute top-1/2 left-1/2 flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-white shadow-lg transition-transform hover:scale-105"
           >
-            <Play className="size-6 translate-x-0.5" fill="currentColor" strokeWidth={0} />
+            <Play
+              className="size-6 translate-x-0.5"
+              fill="currentColor"
+              strokeWidth={0}
+            />
           </button>
         </>
       )}
@@ -101,15 +105,25 @@ function TestimonialVideo({ caption }: { caption: string }) {
 
 export function Testimonials({ dict }: { dict: Dictionary["testimonials"] }) {
   return (
-    <section id="testimonials" className="relative w-full py-14 md:py-18 lg:py-20">
+    <section
+      id="testimonials"
+      className="relative w-full py-14 md:py-18 lg:py-20"
+    >
       <div className="absolute inset-x-4 inset-y-0 -z-10 rounded-[20px] bg-[#fafcff] lg:inset-x-3" />
 
       <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-12 px-4 md:gap-16 md:px-8">
         <Reveal className="mx-auto flex flex-col items-center gap-5 text-center">
-          <SectionHeading eyebrow={dict.eyebrow} title={dict.title} align="center" />
+          <SectionHeading
+            eyebrow={dict.eyebrow}
+            title={dict.title}
+            align="center"
+          />
         </Reveal>
 
-        <Stagger className="grid grid-cols-1 gap-6 lg:grid-cols-3" staggerDelay={0.15}>
+        <Stagger
+          className="grid grid-cols-1 gap-6 lg:grid-cols-3"
+          staggerDelay={0.15}
+        >
           <StaggerItem className="lg:col-span-2">
             <TestimonialVideo caption={dict.videoCaption} />
           </StaggerItem>

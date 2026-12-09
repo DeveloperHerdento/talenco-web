@@ -38,13 +38,12 @@
     transform: translateX(0);
   }
   to {
-    /* Track holds two identical copies of the content, so shifting exactly
-       half its width loops seamlessly back to the start. */
     transform: translateX(-50%);
   }
 }
 
 html {
+  color-scheme: only light;
   scroll-behavior: smooth;
   scrollbar-width: thin;
   scrollbar-color: #d4d4d4 transparent;
@@ -76,12 +75,20 @@ body {
 }
 
 .text-gradient-brand {
-  background-image: linear-gradient(to bottom, var(--color-brand-orange), var(--color-brand-red));
+  background-image: linear-gradient(
+    to bottom,
+    var(--color-brand-orange),
+    var(--color-brand-red)
+  );
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
 }
 
 .btn-gradient-brand {
-  background-image: linear-gradient(to bottom, var(--color-brand-orange), var(--color-brand-red));
+  background-image: linear-gradient(
+    to bottom,
+    var(--color-brand-orange),
+    var(--color-brand-red)
+  );
 }
