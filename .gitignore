@@ -40,5 +40,3 @@ docs/**/*.pdf
 
 /.local-data/
 public/**/*.csv
-
-/docs/
