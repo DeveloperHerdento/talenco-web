@@ -197,18 +197,19 @@ Full architecture, every security decision, and why each one was made:
 
 ## Other Docs
 
-| Doc                               | What it's for                                                                         |
-| --------------------------------- | ------------------------------------------------------------------------------------- |
-| `docs/payment.md`                 | Xendit payment architecture, security decisions, known gaps                           |
-| `docs/testing-payment.md`         | Step-by-step checklist to run the payment flow end-to-end, incl. the DB migration SQL |
-| `docs/DEPLOYMENT.md`              | Docker deployment (build, run, verify, rollback)                                      |
-| `docs/deployment-netlify.md`      | Netlify launch checklist, in order (current hosting)                                  |
-| `docs/env-troubleshooting.md`     | Every env var, what it's for, and symptom → cause → fix                               |
-| `docs/database-migration.md`      | Full Supabase schema reference (SQL applied by hand in the SQL Editor)                |
-| `docs/developer-documentation.md` | Project hand-over document (scope, architecture, status)                              |
-| `docs/notes/`                     | Local working notes, git-ignored (plans, archived drafts)                             |
-| `docs/adr/`                       | Architecture decision records (copy `0000-template.md`)                               |
-| `docs/learn.md`                   | Deep-dive teaching guide — Next.js concepts + how this specific codebase works        |
+| Doc                                 | What it's for                                                                         |
+| ----------------------------------- | ------------------------------------------------------------------------------------- |
+| `docs/payment.md`                   | Xendit payment architecture, security decisions, known gaps                           |
+| `docs/testing-payment.md`           | Step-by-step checklist to run the payment flow end-to-end, incl. the DB migration SQL |
+| `docs/DEPLOYMENT.md`                | Docker deployment (build, run, verify, rollback)                                      |
+| `docs/deployment-netlify.md`        | Netlify launch checklist, in order (current hosting)                                  |
+| `docs/env-troubleshooting.md`       | Every env var, what it's for, and symptom → cause → fix                               |
+| `docs/architecture/domain-logic.md` | Why the payment, webhook and installment code works the way it does                   |
+| `docs/database-migration.md`        | Full Supabase schema reference (SQL applied by hand in the SQL Editor)                |
+| `docs/developer-documentation.md`   | Project hand-over document (scope, architecture, status)                              |
+| `docs/notes/`                       | Local working notes, git-ignored (plans, archived drafts)                             |
+| `docs/adr/`                         | Architecture decision records (copy `0000-template.md`)                               |
+| `docs/learn.md`                     | Deep-dive teaching guide — Next.js concepts + how this specific codebase works        |
 
 ## Contributing
 
