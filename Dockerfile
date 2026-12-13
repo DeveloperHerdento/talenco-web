@@ -1,4 +1,4 @@
-FROM node:24-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
@@ -19,7 +19,7 @@ RUN SUPABASE_SERVICE_ROLE_KEY=build-placeholder RESEND_API_KEY=build-placeholder
     PAYMENT_WEBHOOK_SECRET=build-placeholder \
     npm run build
 
-FROM node:24-alpine
+FROM node:26-alpine
 ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0 NEXT_TELEMETRY_DISABLED=1
 WORKDIR /app
 COPY --from=build --chown=node:node /app/.next/standalone ./
