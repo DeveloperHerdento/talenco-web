@@ -7,7 +7,6 @@ import { DocHero } from "@/components/docs/DocHero";
 import { DocContactLinks } from "@/components/docs/DocContactLinks";
 import { Reveal } from "@/components/ui/Reveal";
 import { InitialPaymentPanel } from "@/components/payment/InitialPaymentPanel";
-import { InstallmentPaymentPanel } from "@/components/payment/InstallmentPaymentPanel";
 import { LineGroupInvite } from "@/components/payment/LineGroupInvite";
 import { supabase } from "@/lib/supabase";
 import { statusLimiter } from "@/lib/ratelimit";
@@ -17,7 +16,6 @@ import {
   PROGRAM_FEES,
   INSTALLMENT_COUNT,
   formatJpy,
-  resolveDisplayInstallmentAmounts,
   type ProgramScheme,
 } from "@/lib/constants/payment";
 import { isLocale, type Locale } from "@/lib/i18n/locales";
@@ -62,14 +60,12 @@ function StatusBadge({
   tone,
 }: {
   label: string;
-  tone: "pending" | "action" | "done";
+  tone: "pending" | "done";
 }) {
   const toneClass =
     tone === "done"
       ? "bg-[#eaf3ff] text-brand-blue"
-      : tone === "action"
-        ? "bg-brand-orange text-white"
-        : "bg-[#ececec] text-black/60";
+      : "bg-[#ececec] text-black/60";
   return (
     <span
       className={`w-fit rounded-full px-3 py-1 text-xs font-bold uppercase ${toneClass}`}
@@ -181,45 +177,6 @@ async function RegistrationStatus({
   const isInstallment = reg.payment_type === "installment";
   const needsInitialPayment = !isPaid && reg.next_step === "payment";
 
-  type InstallmentStatus =
-    "scheduled" | "charging" | "paid" | "failed" | "manual_pending";
-  let installmentRows: {
-    installmentNo: number;
-    amountJpy: number;
-    dueDate: string;
-    status: InstallmentStatus;
-  }[] = [];
-  let installmentPlanStatus = "";
-  let installmentCardLast4: string | null = null;
-
-  if (isPaid && isInstallment && reg.scheme) {
-    const { data: plan } = await supabase
-      .from("installment_plans")
-      .select("id, status, card_last4")
-      .eq("registration_id", reg.id)
-      .maybeSingle();
-
-    if (plan) {
-      installmentPlanStatus = plan.status;
-      installmentCardLast4 = plan.card_last4;
-      const { data: rows } = await supabase
-        .from("installments")
-        .select("installment_no, due_date, status")
-        .eq("plan_id", plan.id)
-        .order("installment_no", { ascending: true });
-
-      const displayAmounts = resolveDisplayInstallmentAmounts(
-        reg.scheme as ProgramScheme,
-      );
-      installmentRows = (rows ?? []).map((r) => ({
-        installmentNo: r.installment_no,
-        amountJpy: displayAmounts[r.installment_no - 1] ?? 0,
-        dueDate: r.due_date,
-        status: r.status as InstallmentStatus,
-      }));
-    }
-  }
-
   return (
     <>
       {!needsInitialPayment && (
@@ -236,14 +193,7 @@ async function RegistrationStatus({
               {reg.full_name} 様{" "}
               <span className="text-black/30">/ {reg.full_name}</span>
             </p>
-            {isInstallment &&
-            isPaid &&
-            installmentPlanStatus !== "completed" ? (
-              <StatusBadge
-                label="分割払い中 / Installments in Progress"
-                tone="action"
-              />
-            ) : isPaid ? (
+            {isPaid ? (
               <StatusBadge label="お支払い完了 / Fully Paid" tone="done" />
             ) : (
               <StatusBadge
@@ -328,7 +278,7 @@ async function RegistrationStatus({
             </p>
           )}
 
-          {isPaid && !isInstallment && (
+          {isPaid && (
             <>
               <p className="border-t border-[#ececec] pt-4 text-xs leading-relaxed text-black/50">
                 お支払いありがとうございます。担当者より近日中にプログラム開始のご案内をメールでお送りします。
@@ -344,15 +294,6 @@ async function RegistrationStatus({
 
       {needsInitialPayment && (
         <InitialPaymentPanel accessToken={token} locale={lang} />
-      )}
-
-      {isPaid && isInstallment && installmentRows.length > 0 && (
-        <InstallmentPaymentPanel
-          accessToken={token}
-          installments={installmentRows}
-          cardLast4={installmentCardLast4}
-          planStatus={installmentPlanStatus}
-        />
       )}
 
       <div className="flex flex-col items-center gap-3 text-center">

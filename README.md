@@ -1,9 +1,9 @@
 # talenco-web
 
-> Marketing site, bilingual (ja/en) registration wizard, and embedded Xendit card-payment flow for
-> the TalenCo Global Career Starter Program (client: LBI).
+> Marketing site, bilingual (ja/en) registration wizard, and embedded card-payment flow (full payment
+> through payment-service) for the TalenCo Global Career Starter Program (client: LBI).
 
-**Owner:** @DeveloperHerdento (TODO(owner): confirm team) · **Status:** live, maintenance only — payment-service integration in progress
+**Owner:** @DeveloperHerdento (TODO(owner): confirm team) · **Status:** live, maintenance only — payments run through payment-service; the legacy installment path was removed
 
 ## Getting started
 
@@ -49,13 +49,14 @@ On a server use `docker-compose.yml` (`IMAGE`, `PORT` and every key from `.env.e
 
 | Layer          | Technology                                                                      |
 | -------------- | ------------------------------------------------------------------------------- |
-| Framework      | Next.js 16 (App Router), React 19                                               |
+| Framework      | Next.js 16.5 (App Router), React 19.2, TypeScript 5, Node 24                    |
 | Styling        | Tailwind CSS v4                                                                 |
 | Database       | Supabase (Postgres + service-role client)                                       |
-| Payments       | Xendit **Sessions API** (`mode: COMPONENTS`, embedded card form)                |
+| Payments       | payment-service (full payment, `mode: COMPONENTS`), embedded Xendit card form   |
 | Email          | Resend                                                                          |
 | Bot protection | Cloudflare Turnstile                                                            |
 | Rate limiting  | Upstash Redis (no-op in local dev — see `lib/ratelimit.ts`)                     |
+| Tests          | Vitest 5                                                                        |
 | i18n           | Custom dictionary lookup (`lib/i18n/`), ja/en, locale in the URL path           |
 | Deployment     | Netlify (current); Docker image + compose also available (`docs/DEPLOYMENT.md`) |
 
@@ -68,7 +69,7 @@ app/
     layout.tsx                   Locale-scoped layout
     course/page.tsx              Program curriculum / scheme details
     register/page.tsx            4-step registration wizard
-    my/page.tsx                  Token-based status page — payment entry point + installment panel
+    my/page.tsx                  Token-based status page — payment entry point
     (legal)/privacy/page.tsx     Privacy policy
     (legal)/terms/page.tsx       Terms of service
   api/
@@ -77,9 +78,6 @@ app/
     payment/
       checkout/route.ts          POST — creates the order + payment session in payment-service
       order/route.ts             GET  — polled by the client to confirm the payment landed
-      webhook/route.ts           POST — legacy: peeka relays Xendit's webhook here (old direct-Xendit registrations)
-      installment-charge-now/route.ts    POST — legacy installments: user-initiated "pay next"/"pay all remaining"
-      installment-status/route.ts        GET  — polled installment progress
     payments/
       webhook/route.ts           POST — signed events from payment-service; sole authority for marking paid
     admin/
@@ -96,7 +94,7 @@ app/
 components/
   course/     Program/curriculum content sections
   layout/     Navbar, footer, language toggle, mobile drawer
-  payment/    PaymentStep, InstallmentPaymentPanel, PaymentSuccessBadge, shared Xendit Components hook
+  payment/    PaymentStep, InitialPaymentPanel, LineGroupInvite, PaymentSuccessBadge, shared Xendit Components hook
   register/   RegisterForm, RegisterSidebar
   admin/      AdminTable, InquiriesTable + shared bits (SearchInput, TableSkeletonRows, EmptyTableRow, Pager, Banner)
   sections/   Landing page sections (Hero, FAQ, Testimonials, ...)
@@ -109,9 +107,7 @@ lib/
   admin/            Admin auth/session status, useLoadingPulse, usePaginatedList
   env.ts            Server-only env var validation — throws at import time if anything's missing
   supabase.ts       Supabase client (service-role key, bypasses RLS, server-only)
-  xendit.ts         createCardPaymentSession() — POST https://api.xendit.co/sessions
-  xendit-payments.ts Payments API client (installment plan — saved-card, auto-charged)
-  installments.ts   claimAndChargeInstallments() — shared atomic-claim-then-charge logic
+  payment-service.ts payment-service client (checkout, order lookup)
   admin-auth.ts     Admin session verification
   resend.ts         Resend client
   emails/           Transactional email templates
@@ -145,30 +141,32 @@ Full variable-by-variable reference, sensitivity, and where to get each one:
 
 ## Database
 
-Three tables: `registrations` (one row per applicant) and, for the installment path,
-`installment_plans` + `installments`. Full migration SQL is in **`docs/testing-payment.md`, steps
-1 and 1b** — that's the copy-pasteable source of truth, not duplicated here. RLS is optional
-defense-in-depth only; every query goes through the service-role client server-side (see "RLS" in
-`docs/payment.md`).
+Four tables: `registrations` (one row per applicant), `processed_payment_events` (webhook dedupe), and
+`installment_plans` + `installments`, which keep the history of the retired installment path
+(read-only, shown in `/admin`; no new writes). The full schema is in
+[`docs/database-migration.md`](docs/database-migration.md); the same SQL, step by step, is in
+[`docs/testing-payment.md`](docs/testing-payment.md) (steps 1, 1b, 1c). RLS is optional
+defense-in-depth only; every query goes through the service-role client server-side (see "Security
+decisions" in [`docs/payment.md`](docs/payment.md)).
 
 ## Local Development
 
 Rate limiting is skipped entirely in `NODE_ENV=development` (no Upstash account needed to run
 locally — see `lib/ratelimit.ts`). Turnstile has a dev-bypass path too when no site key is
-configured. To test the Xendit webhook locally you need a public URL — see `docs/testing-payment.md`
-for the full ngrok + test-mode walkthrough.
+configured. To test payments locally you need payment-service running and able to reach
+`/api/payments/webhook` (ngrok if it runs elsewhere) — see `docs/testing-payment.md` for the
+full walkthrough.
 
 ```bash
 npm run typecheck
 npm run test        # Vitest — pure-logic unit tests, no network/DB required
 ```
 
-Test coverage today is deliberately narrow: pricing/installment math
-(`lib/constants/payment.ts`), the admin status derivation
-(`lib/admin/status.ts`), and the constant-time token comparison
-(`lib/timing-safe.ts`) — the logic that's cheapest to get wrong silently and
-cheapest to test without mocking Supabase/Xendit. The API routes themselves
-have no automated coverage yet.
+Tests cover pricing (`lib/constants/payment.ts`), the admin status derivation
+(`lib/admin/status.ts`), env validation (`lib/env.ts`), the payment-service
+client (`lib/payment-service.ts`), the constant-time token comparison
+(`lib/timing-safe.ts`) and the payment-service webhook
+(`app/api/payments/webhook`). The other API routes have no automated coverage yet.
 
 ## Payment Flow (short version)
 
@@ -178,39 +176,36 @@ Register wizard → POST /api/register → registrations row created, confirmati
 
 /my (token page) → PaymentStep → POST /api/payment/checkout → payment-service POST /v1/checkouts
                    → embedded card form (Xendit Components, no redirect) → session-complete event
-                   → client polls /api/payment/order until payment-service reports the order paid
+                   → client polls /api/payment/order until the order is COMPLETED or ACTIVE
+                   → paid users see the thank-you note and the LINE group invite
 
 Xendit → payment-service (https://pay.herdento.com/webhooks/xendit) → POST /api/payments/webhook
-         (plural, HMAC x-signature) → updates the registration from the order snapshot
+         (plural, HMAC x-signature) → updates the registration from the order snapshot (status paid) and sends the payment-received email
 
-Legacy: Xendit → peeka → POST /api/payment/webhook (singular) → verifies peeka's HMAC forward
-         signature → marks old direct-Xendit registrations paid. Never register a Talenco URL
-         in the Xendit dashboard; payment-service create-app uses the plural route.
-
-If payment_type = "installment": /my instead shows InstallmentPaymentPanel — a fixed 4x
-saved-card plan on a separate Xendit surface (Payments API). See docs/payment.md → "Installment plan."
+Never register a Talenco URL in the Xendit dashboard; payment-service create-app uses the plural route.
 ```
 
 Full architecture, every security decision, and why each one was made:
 **`docs/payment.md`** — read this before touching anything under `app/api/payment/`,
-`components/payment/`, or `lib/xendit.ts`.
+`app/api/payments/`, `components/payment/`, or `lib/payment-service.ts`.
 
 ## Other Docs
 
-| Doc                               | What it's for                                                                         |
-| --------------------------------- | ------------------------------------------------------------------------------------- |
-| `docs/payment.md`                 | Xendit payment architecture, security decisions, known gaps                           |
-| `docs/testing-payment.md`         | Step-by-step checklist to run the payment flow end-to-end, incl. the DB migration SQL |
-| `docs/DEPLOYMENT.md`              | Docker deployment (build, run, verify, rollback)                                      |
-| `docs/deployment-netlify.md`      | Netlify launch checklist, in order (current hosting)                                  |
-| `docs/env-troubleshooting.md`     | Every env var, what it's for, and symptom → cause → fix                               |
-| `docs/database-migration.md`      | Full Supabase schema reference (SQL applied by hand in the SQL Editor)                |
-| `docs/developer-documentation.md` | Project hand-over document (scope, architecture, status)                              |
-| `docs/notes/`                     | Local working notes, git-ignored (plans, archived drafts)                             |
-| `docs/adr/`                       | Architecture decision records (copy `0000-template.md`)                               |
-| `docs/learn.md`                   | Deep-dive teaching guide — Next.js concepts + how this specific codebase works        |
+| Doc                                 | What it's for                                                                    |
+| ----------------------------------- | -------------------------------------------------------------------------------- |
+| `docs/payment.md`                   | Current payment flow (payment-service), security decisions, known gaps           |
+| `docs/testing-payment.md`           | Step-by-step checklist to run the full-payment flow end-to-end, incl. the DB SQL |
+| `docs/DEPLOYMENT.md`                | Docker deployment (build, run, verify, rollback)                                 |
+| `docs/deployment-netlify.md`        | Netlify launch checklist, in order (current hosting)                             |
+| `docs/env-troubleshooting.md`       | Every env var, what it's for, and symptom → cause → fix                          |
+| `docs/architecture/domain-logic.md` | Why the payment and webhook code works the way it does                           |
+| `docs/database-migration.md`        | Full Supabase schema reference (SQL applied by hand in the SQL Editor)           |
+| `docs/developer-documentation.md`   | Project hand-over document (scope, architecture, status)                         |
+| `docs/notes/`                       | Local working notes, git-ignored (plans, archived drafts)                        |
+| `docs/adr/`                         | Architecture decision records (copy `0000-template.md`)                          |
+| `docs/learn.md`                     | Deep-dive teaching guide — Next.js concepts + how this specific codebase works   |
 
 ## Contributing
 
-Branch from `develop` (`feat/…`, `fix/…`), keep pull requests small, and fill in the PR template.
+Branch from `develop` (`feat/…`, `fix/…`), open the pull request against `develop` (squash merge), keep it small, and fill in the PR template. Releases are a `develop` → `main` pull request merged with a merge commit; a production hotfix branches from `main`.
 Commit messages follow `type(scope): description`. Notable changes go in [`CHANGELOG.md`](CHANGELOG.md).

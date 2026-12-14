@@ -9,30 +9,23 @@ import { pollPaymentStatus } from "@/components/payment/pollPaymentStatus";
 import { Spinner } from "@/components/ui/Spinner";
 import {
   PROGRAM_FEES,
-  INSTALLMENT_COUNT,
-  INSTALLMENTS_ENABLED,
   resolveAmount,
   resolveDisplayAmount,
-  resolveDisplayInstallmentAmounts,
-  resolveInstallmentAmounts,
-  resolveInstallmentSchedule,
   formatIdr,
   formatJpy,
   type ProgramScheme,
-  type PaymentType,
 } from "@/lib/constants/payment";
 
 type PaymentStepProps = {
   accessToken: string;
   locale: string;
-  onPaid: (paymentType: PaymentType) => void;
+  onPaid: () => void;
 };
 
 export function PaymentStep({ accessToken, locale, onPaid }: PaymentStepProps) {
   const [scheme, setScheme] = useState<ProgramScheme>("online");
-  const [paymentType, setPaymentType] = useState<PaymentType>("full");
   const { phase, error, ready, containerRef, start, pay } =
-    useXenditCardSession(() => onPaid(paymentType), {
+    useXenditCardSession(onPaid, {
       confirmPaid: () =>
         pollPaymentStatus(
           accessToken,
@@ -45,21 +38,13 @@ export function PaymentStep({ accessToken, locale, onPaid }: PaymentStepProps) {
       fetch("/api/payment/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ accessToken, scheme, paymentType }),
+        body: JSON.stringify({ accessToken, scheme }),
       }),
     );
 
   const fee = PROGRAM_FEES[scheme];
-  const previewAmount = resolveDisplayAmount(scheme);
-  const installmentAmounts = resolveDisplayInstallmentAmounts(scheme);
-  const installmentAvailable =
-    INSTALLMENTS_ENABLED && resolveInstallmentSchedule() !== null;
-  const chargeAmount =
-    paymentType === "installment" ? installmentAmounts[0] : previewAmount;
-  const chargeIdr =
-    paymentType === "installment"
-      ? resolveInstallmentAmounts(scheme)[0]
-      : resolveAmount(scheme);
+  const chargeAmount = resolveDisplayAmount(scheme);
+  const chargeIdr = resolveAmount(scheme);
   const idrNotice = (
     <p className="px-1 text-xs text-black/45">
       インドネシアルピアで {formatIdr(chargeIdr)}（約 {formatJpy(chargeAmount)}
@@ -125,18 +110,12 @@ export function PaymentStep({ accessToken, locale, onPaid }: PaymentStepProps) {
               / Payment Amount
             </span>
           </p>
-          <label
-            className={`flex cursor-pointer items-start gap-3 rounded-lg border px-4 py-3 transition-colors ${
-              paymentType === "full"
-                ? "border-brand-blue bg-[#eaf3ff]"
-                : "border-[#e0e0e0] hover:border-black/20"
-            }`}
-          >
+          <label className="flex items-start gap-3 rounded-lg border border-brand-blue bg-[#eaf3ff] px-4 py-3">
             <input
               type="radio"
               name="paymentType"
-              checked={paymentType === "full"}
-              onChange={() => setPaymentType("full")}
+              checked
+              readOnly
               className="mt-0.5 accent-brand-blue"
             />
             <span className="flex-1 text-sm text-black">
@@ -145,43 +124,9 @@ export function PaymentStep({ accessToken, locale, onPaid }: PaymentStepProps) {
               <span className="text-black/50">Pay in full</span>
             </span>
             <span className="text-sm font-semibold text-black/70">
-              {formatJpy(resolveDisplayAmount(scheme))}
+              {formatJpy(chargeAmount)}
             </span>
           </label>
-          {installmentAvailable && (
-            <label
-              className={`flex cursor-pointer items-start gap-3 rounded-lg border px-4 py-3 transition-colors ${
-                paymentType === "installment"
-                  ? "border-brand-blue bg-[#eaf3ff]"
-                  : "border-[#e0e0e0] hover:border-black/20"
-              }`}
-            >
-              <input
-                type="radio"
-                name="paymentType"
-                checked={paymentType === "installment"}
-                onChange={() => setPaymentType("installment")}
-                className="mt-0.5 accent-brand-blue"
-              />
-              <span className="flex-1 text-sm text-black">
-                {INSTALLMENT_COUNT}回の分割払い
-                <br />
-                <span className="text-black/50">
-                  Pay in {INSTALLMENT_COUNT} installments
-                </span>
-              </span>
-              <span className="text-sm font-semibold text-black/70">
-                {formatJpy(installmentAmounts[0])}〜
-              </span>
-            </label>
-          )}
-          {paymentType === "installment" && (
-            <p className="px-1 text-xs text-black/45">
-              カード情報は保存され、以降の{INSTALLMENT_COUNT - 1}
-              回は自動的に請求されます。/ Your card is saved and the remaining{" "}
-              {INSTALLMENT_COUNT - 1} charges happen automatically.
-            </p>
-          )}
         </div>
 
         <p className="px-1 text-xs text-black/45">
@@ -213,14 +158,7 @@ export function PaymentStep({ accessToken, locale, onPaid }: PaymentStepProps) {
       <div className="space-y-5" hidden={showSelection}>
         <div className="flex items-center justify-between rounded-lg bg-[#f7f9fc] px-4 py-3 text-sm">
           <span className="text-black/60">
-            {fee.nameJa} / {fee.nameEn} ·{" "}
-            {paymentType === "installment"
-              ? locale === "ja"
-                ? "分割払い 1/4"
-                : "Installment 1/4"
-              : locale === "ja"
-                ? "全額"
-                : "Full"}
+            {fee.nameJa} / {fee.nameEn} · {locale === "ja" ? "全額" : "Full"}
           </span>
           <span className="font-semibold text-black">
             {formatJpy(chargeAmount)}
