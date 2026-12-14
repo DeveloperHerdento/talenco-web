@@ -137,24 +137,24 @@ Every variable is listed in [`.env.example`](.env.example) with a comment and a 
 `.env`, which git ignores.
 
 Full variable-by-variable reference, sensitivity, and where to get each one:
-**`docs/env-troubleshooting.md`**.
+**`docs/ENVIRONMENT.md`**.
 
 ## Database
 
 Four tables: `registrations` (one row per applicant), `processed_payment_events` (webhook dedupe), and
 `installment_plans` + `installments`, which keep the history of the retired installment path
 (read-only, shown in `/admin`; no new writes). The full schema is in
-[`docs/database-migration.md`](docs/database-migration.md); the same SQL, step by step, is in
-[`docs/testing-payment.md`](docs/testing-payment.md) (steps 1, 1b, 1c). RLS is optional
+[`docs/architecture/database.md`](docs/architecture/database.md); the same SQL, step by step, is in
+[`docs/guides/payment-testing.md`](docs/guides/payment-testing.md) (steps 1, 1b, 1c). RLS is optional
 defense-in-depth only; every query goes through the service-role client server-side (see "Security
-decisions" in [`docs/payment.md`](docs/payment.md)).
+decisions" in [`docs/architecture/payment-flow.md`](docs/architecture/payment-flow.md)).
 
 ## Local Development
 
 Rate limiting is skipped entirely in `NODE_ENV=development` (no Upstash account needed to run
 locally — see `lib/ratelimit.ts`). Turnstile has a dev-bypass path too when no site key is
 configured. To test payments locally you need payment-service running and able to reach
-`/api/payments/webhook` (ngrok if it runs elsewhere) — see `docs/testing-payment.md` for the
+`/api/payments/webhook` (ngrok if it runs elsewhere) — see `docs/guides/payment-testing.md` for the
 full walkthrough.
 
 ```bash
@@ -186,24 +186,26 @@ Never register a Talenco URL in the Xendit dashboard; payment-service create-app
 ```
 
 Full architecture, every security decision, and why each one was made:
-**`docs/payment.md`** — read this before touching anything under `app/api/payment/`,
+**`docs/architecture/payment-flow.md`** — read this before touching anything under `app/api/payment/`,
 `app/api/payments/`, `components/payment/`, or `lib/payment-service.ts`.
 
 ## Other Docs
 
-| Doc                                 | What it's for                                                                    |
-| ----------------------------------- | -------------------------------------------------------------------------------- |
-| `docs/payment.md`                   | Current payment flow (payment-service), security decisions, known gaps           |
-| `docs/testing-payment.md`           | Step-by-step checklist to run the full-payment flow end-to-end, incl. the DB SQL |
-| `docs/DEPLOYMENT.md`                | Docker deployment (build, run, verify, rollback)                                 |
-| `docs/deployment-netlify.md`        | Netlify launch checklist, in order (current hosting)                             |
-| `docs/env-troubleshooting.md`       | Every env var, what it's for, and symptom → cause → fix                          |
-| `docs/architecture/domain-logic.md` | Why the payment and webhook code works the way it does                           |
-| `docs/database-migration.md`        | Full Supabase schema reference (SQL applied by hand in the SQL Editor)           |
-| `docs/developer-documentation.md`   | Project hand-over document (scope, architecture, status)                         |
-| `docs/notes/`                       | Local working notes, git-ignored (plans, archived drafts)                        |
-| `docs/adr/`                         | Architecture decision records (copy `0000-template.md`)                          |
-| `docs/learn.md`                     | Deep-dive teaching guide — Next.js concepts + how this specific codebase works   |
+Naming: reference docs at the `docs/` root in UPPERCASE; `architecture/` (how it works) and `guides/` (how to) in kebab-case.
+
+| Doc                                     | What it's for                                                                    |
+| --------------------------------------- | -------------------------------------------------------------------------------- |
+| `docs/DEPLOYMENT.md`                    | Docker deployment (build, run, verify, rollback)                                 |
+| `docs/ENVIRONMENT.md`                   | Every env var, what it's for, and symptom → cause → fix                          |
+| `docs/architecture/project-overview.md` | Project hand-over document (scope, architecture, status)                         |
+| `docs/architecture/payment-flow.md`     | Current payment flow (payment-service), security decisions, known gaps           |
+| `docs/architecture/domain-logic.md`     | Why the payment and webhook code works the way it does                           |
+| `docs/architecture/database.md`         | Full Supabase schema reference (SQL applied by hand in the SQL Editor)           |
+| `docs/guides/netlify-deployment.md`     | Netlify launch checklist, in order (current hosting)                             |
+| `docs/guides/payment-testing.md`        | Step-by-step checklist to run the full-payment flow end-to-end, incl. the DB SQL |
+| `docs/guides/codebase-walkthrough.md`   | Deep-dive teaching guide — Next.js concepts + how this specific codebase works   |
+| `docs/adr/`                             | Architecture decision records (copy `0000-template.md`)                          |
+| `docs/notes/`                           | Local working notes, git-ignored (plans, archived drafts)                        |
 
 ## Contributing
 
