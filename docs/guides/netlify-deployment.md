@@ -1,11 +1,11 @@
 # Deployment on Netlify — step by step (current hosting)
 
-Docker/VPS deployment: see [`DEPLOYMENT.md`](DEPLOYMENT.md). Steps 1–7 below (Supabase, Resend,
+Docker/VPS deployment: see [`../DEPLOYMENT.md`](../DEPLOYMENT.md). Steps 1–7 below (Supabase, Resend,
 Upstash, Turnstile, payment-service, `NEXT_PUBLIC_APP_URL`) apply to both.
 
 Follow in order. Each step depends on the one before it. Background/reference docs:
-`README.md` (base app), `payment.md` (payment architecture), `testing-payment.md` (test-mode
-checklist), `env-troubleshooting.md` (symptom → cause → fix for everything below).
+`README.md` (base app), `../architecture/payment-flow.md` (payment architecture), `payment-testing.md` (test-mode
+checklist), `../ENVIRONMENT.md` (symptom → cause → fix for everything below).
 
 The app needs **Node 24** (`.nvmrc`, `engines` in `package.json`). Make sure the Netlify build uses
 it. <!-- VERIFY: how the Netlify site pins its Node version (no netlify.toml in the repo) -->
@@ -26,7 +26,7 @@ If the approved JPY price or conversion rate ever changes, update `PROGRAM_FEES`
 
 - [ ] Create (or confirm) the Supabase project you'll use for production — a **different**
       project from whatever you've been testing against, unless you're deliberately reusing it.
-- [ ] Run the migration from `database-migration.md` §2 (or `testing-payment.md` steps 1, 1b, 1c)
+- [ ] Run the migration from `../architecture/database.md` §2 (or `payment-testing.md` steps 1, 1b, 1c)
       against it: `registrations` with the payment columns, `processed_payment_events`, and the two
       legacy installment tables that `/admin` still reads. A fresh prod project has none of this.
 - [ ] Copy `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` from that project's
@@ -86,13 +86,13 @@ variables:
 - [ ] Add `SECRETS_SCAN_OMIT_KEYS` = `NEXT_PUBLIC_APP_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_TURNSTILE_SITE_KEY,RESEND_FROM_EMAIL`
       — without this, Netlify's secrets scanner false-positives on the `NEXT_PUBLIC_*` vars (which
       are _supposed_ to be in the client bundle) and fails the build. See
-      `env-troubleshooting.md` for why this list is safe and the real secrets are deliberately
+      `../ENVIRONMENT.md` for why this list is safe and the real secrets are deliberately
       left out of it.
 
 ## 9. Trigger a deploy and confirm it's green
 
 - [ ] Push to the branch Netlify builds from, or trigger a manual deploy.
-- [ ] Watch the build log. If it fails, `env-troubleshooting.md`'s "Symptom → cause → fix" table
+- [ ] Watch the build log. If it fails, `../ENVIRONMENT.md`'s "Symptom → cause → fix" table
       covers every failure mode this project has actually hit.
 - [ ] Confirm the site loads at your real domain once deployed.
 
@@ -118,11 +118,11 @@ misconfigured independently.
   handles locale routing. Worth a follow-up pass for a payment-handling app.
 - No error monitoring (Sentry etc.) — currently just structured JSON logs via `lib/logger.ts`,
   visible in Netlify's function logs.
-- No refund flow and no webhook reconciliation job — see `payment.md` → "Known gaps".
+- No refund flow and no webhook reconciliation job — see `../architecture/payment-flow.md` → "Known gaps".
 
 ## After launch
 
 - Rotate any key that was ever pasted somewhere it shouldn't have been (chat, screenshots,
-  tickets) — see `env-troubleshooting.md`'s checklist item 5.
+  tickets) — see `../ENVIRONMENT.md`'s checklist item 5.
 - Keep test and production values clearly separate — never let a test `PAYMENT_APP_KEY` or webhook
   secret end up in the production env vars by copy-paste habit.

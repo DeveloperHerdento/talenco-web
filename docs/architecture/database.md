@@ -2,7 +2,7 @@
 
 Consolidated copy of the Supabase schema for the Talenco registration and payment system, as the
 code uses it today. The step-by-step version with testing context is in
-[`testing-payment.md`](testing-payment.md) (steps 1, 1b, 1c); the SQL there and here must match.
+[`../guides/payment-testing.md`](../guides/payment-testing.md) (steps 1, 1b, 1c); the SQL there and here must match.
 
 Target: PostgreSQL via Supabase. No ORM or migration framework is used — schema changes are applied
 by hand through **Supabase Dashboard → SQL Editor**. There is no `migrations/` folder in this repo.
@@ -147,7 +147,7 @@ create index installments_due_idx  on installments (status, due_date);
 
 RLS is **not required**. Every query goes through the Supabase service-role client, server-side only
 (`lib/supabase.ts`); no client-side Supabase access exists in this app. RLS can be enabled as optional
-defense-in-depth, but the app does not depend on it. See `payment.md` → "Security decisions".
+defense-in-depth, but the app does not depend on it. See `payment-flow.md` → "Security decisions".
 
 ## 6. Known gap: `failed` status
 
@@ -158,7 +158,7 @@ re-registration manually.
 
 ## 7. Source of truth
 
-The SQL here and in `testing-payment.md` (steps 1, 1b, 1c) is the same; if they disagree, fix both.
+The SQL here and in `../guides/payment-testing.md` (steps 1, 1b, 1c) is the same; if they disagree, fix both.
 The columns the code actually touches are visible in `app/api/register/route.ts`,
 `app/api/payment/checkout/route.ts`, `app/api/payments/webhook/route.ts`, `app/[lang]/my/page.tsx`
 and `app/admin/page.tsx`.

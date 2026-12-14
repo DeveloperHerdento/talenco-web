@@ -1,7 +1,7 @@
 # Testing the payment flow — step by step
 
 Checklist to run the current full-payment flow end to end: talenco-web → payment-service → Xendit
-(test mode). Background and architecture live in [`payment.md`](payment.md). Do these in order —
+(test mode). Background and architecture live in [`../architecture/payment-flow.md`](../architecture/payment-flow.md). Do these in order —
 each step depends on the one before it.
 
 ## 1. Run the DB migration
@@ -55,9 +55,9 @@ is safe to repeat); running `create table registrations` again errors.
 
 Projects created before the payment-service migration may still have `xendit_session_id`,
 `xendit_session_expires_at`, `xendit_payment_id` and `balance_*` columns. Nothing reads or writes
-them any more; they are harmless to leave. See [`database-migration.md`](database-migration.md) §4.
+them any more; they are harmless to leave. See [`../architecture/database.md`](../architecture/database.md) §4.
 
-You do not need Row Level Security for any of this — see `payment.md` → "Security decisions".
+You do not need Row Level Security for any of this — see `../architecture/payment-flow.md` → "Security decisions".
 
 ## 1b. payment-service mirror
 
@@ -81,7 +81,7 @@ create table if not exists processed_payment_events (
 `/admin` still reads `installment_plans` and `installments` (read-only history of the retired
 installment path). Create them even on a fresh project, otherwise the dashboard shows "Some data
 failed to load". Copy the two `create table` statements from
-[`database-migration.md`](database-migration.md) §2. Nothing writes to them any more.
+[`../architecture/database.md`](../architecture/database.md) §2. Nothing writes to them any more.
 
 ## 2. Get payment-service and its credentials
 

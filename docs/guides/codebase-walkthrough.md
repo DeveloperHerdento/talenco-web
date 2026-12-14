@@ -178,7 +178,7 @@ talenco-web/
 └── package.json
 ```
 
-Everything is driven off one `registrations` row per applicant (schema in `database-migration.md`).
+Everything is driven off one `registrations` row per applicant (schema in `../architecture/database.md`).
 The `installment_plans` and `installments` tables are kept only as read-only history that `/admin`
 still displays; nothing writes to them any more.
 
@@ -571,7 +571,7 @@ looks identical to "not found," so there's nothing to enumerate.
 1. [supabase.com](https://supabase.com) → New Project → region **Northeast Asia (Tokyo)**
 2. Project Settings → API → copy **Project URL** (`NEXT_PUBLIC_SUPABASE_URL`) and **service_role**
    key (`SUPABASE_SERVICE_ROLE_KEY`) — never expose the service_role key to the browser
-3. SQL Editor → run the migration from **`database-migration.md`** (same SQL as `testing-payment.md`, step 1)
+3. SQL Editor → run the migration from **`../architecture/database.md`** (same SQL as `payment-testing.md`, step 1)
 
 ### payment-service — Payments
 
@@ -582,7 +582,7 @@ webhook token here. This app needs three values:
    `/api/payments/webhook` URL as the webhook URL. It prints the app key and the webhook secret.
 2. Set `PAYMENT_SERVICE_URL`, `PAYMENT_APP_KEY` and `PAYMENT_WEBHOOK_SECRET` from that output.
 3. In payment-service's Xendit setup, confirm the **CARDS** channel is enabled.
-4. Test card numbers and the full end-to-end checklist: `testing-payment.md`
+4. Test card numbers and the full end-to-end checklist: `payment-testing.md`
 
 ### Resend — Email
 
@@ -610,7 +610,7 @@ webhook token here. This app needs three values:
 
 ## 10. Environment Variables Reference
 
-See **`env-troubleshooting.md`** for the authoritative table (sensitivity, where to get each one,
+See **`../ENVIRONMENT.md`** for the authoritative table (sensitivity, where to get each one,
 and symptom → cause → fix). `.env.example` lists every variable the code reads. Quick copy for
 `.env` (placeholders only):
 
@@ -647,6 +647,6 @@ prefix to anything secret.
 
 The site currently runs on **Netlify**, and a Docker image (Node 24, Next.js standalone) plus
 `docker-compose.yml` are available for a server. Full launch checklist, in order (pricing sign-off,
-per-service production setup, env var scoping, smoke test): **`deployment-netlify.md`**. Docker
-build, run and rollback: **`DEPLOYMENT.md`**. Netlify-specific env var quirks (secrets-scanner false
-positives on `NEXT_PUBLIC_*` vars, per-context scoping): **`env-troubleshooting.md`**.
+per-service production setup, env var scoping, smoke test): **`netlify-deployment.md`**. Docker
+build, run and rollback: **`../DEPLOYMENT.md`**. Netlify-specific env var quirks (secrets-scanner false
+positives on `NEXT_PUBLIC_*` vars, per-context scoping): **`../ENVIRONMENT.md`**.
