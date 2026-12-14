@@ -59,7 +59,7 @@ webhook-reconciliation job — see "Known Gaps" below.
 | Testing                  | Vitest                | ^5                                       | Unit tests (pricing, status, env, signature, webhook)   |
 | CI                       | GitHub Actions        | shared `ci-node` workflow                | Runs on pull requests and pushes to `develop`/`main`    |
 | Deployment               | Netlify (current)     | —                                        | Hosting, build, environment variables                   |
-| Container                | Docker + compose      | Next.js standalone                       | Alternative deployment, see `DEPLOYMENT.md`             |
+| Container                | Docker + compose      | Next.js standalone                       | Alternative deployment, see `../DEPLOYMENT.md`          |
 | Large file storage       | Git LFS               | —                                        | `public/assets/testimonies.mp4`                         |
 
 Dependabot (npm, GitHub Actions, Docker) opens its pull requests against `develop`.
@@ -70,7 +70,7 @@ Dependabot (npm, GitHub Actions, Docker) opens its pull requests against `develo
 | -------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
 | payment-service      | Checkout/order creation, order status, signed webhooks | Client in `lib/payment-service.ts`; env `PAYMENT_SERVICE_URL`, `PAYMENT_APP_KEY`, `PAYMENT_WEBHOOK_SECRET` |
 | Xendit               | Card capture                                           | Reached only through payment-service; this app holds no Xendit key and receives no Xendit webhook          |
-| Supabase             | Primary datastore                                      | Service-role client, server-only, no RLS required (see `payment.md` → "Security decisions")                |
+| Supabase             | Primary datastore                                      | Service-role client, server-only, no RLS required (see `payment-flow.md` → "Security decisions")           |
 | Resend               | Transactional email                                    | Registration confirmation, payment received                                                                |
 | Upstash Redis        | Rate limiting + admin session store                    | No-op in local dev (`NODE_ENV=development`)                                                                |
 | Cloudflare Turnstile | Human verification on the registration form            | Dev-bypass path when no site key is configured                                                             |
@@ -115,7 +115,7 @@ Code navigation: `app/admin/`.
 
 ## Data Model
 
-Four Supabase tables. Full SQL: `database-migration.md`.
+Four Supabase tables. Full SQL: `database.md`.
 
 | Table                      | Purpose                                                                                                                                                                                                                                                                                            |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -132,7 +132,7 @@ re-registration.
 
 Enforced at startup by `lib/env.ts` — the app throws on boot if a required one is missing (builds on
 GitHub Actions fill placeholders). Every variable is listed in `.env.example`; reference:
-`env-troubleshooting.md`.
+`../ENVIRONMENT.md`.
 
 | Variable                                                           | Required | Purpose                                                                                                                |
 | ------------------------------------------------------------------ | -------- | ---------------------------------------------------------------------------------------------------------------------- |
@@ -148,11 +148,11 @@ GitHub Actions fill placeholders). Every variable is listed in `.env.example`; r
 | `DEV_ALLOWED_ORIGIN`                                               | Optional | Local ngrok domain for `allowedDevOrigins`                                                                             |
 
 The Docker compose server `.env` additionally uses `COMPOSE_PROJECT_NAME`, `IMAGE` and `PORT`
-(see `DEPLOYMENT.md`).
+(see `../DEPLOYMENT.md`).
 
 ## Payment & Business Logic
 
-Detail: `payment.md` (flow, security), `architecture/domain-logic.md` (why), `testing-payment.md`.
+Detail: `payment-flow.md` (flow, security), `domain-logic.md` (why), `../guides/payment-testing.md`.
 
 ### 1. Full Payment Flow
 
@@ -171,7 +171,7 @@ registration `paid` and sends the payment-received email. The amount always come
 secret rotation) before parsing the body. It then updates `registrations` from the order snapshot only
 when `order.version` is newer than `payment_version`, records the event id in
 `processed_payment_events`, and emails once per event. The order status → `payment_status` mapping is
-in `payment.md`.
+in `payment-flow.md`.
 
 ### 3. Installments (retired)
 

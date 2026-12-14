@@ -1,6 +1,6 @@
 # Deployment — talenco-web (Docker)
 
-The site currently runs on **Netlify** (see [`deployment-netlify.md`](deployment-netlify.md)). This document is the
+The site currently runs on **Netlify** (see [`guides/netlify-deployment.md`](guides/netlify-deployment.md)). This document is the
 Docker deployment, which works alongside it; the hosting switch is a later decision. There is no CI/CD to a server yet
 (no `deploy.yml`), so images are built and started by hand with the commands below.
 
@@ -11,7 +11,7 @@ Docker deployment, which works alongside it; the hosting switch is a later decis
 | Image         | `ghcr.io/developerherdento/talenco-web:<tag>` | `ghcr.io/developerherdento/talenco-web:<tag>` |
 
 External services (no containers): Supabase, Upstash Redis, Resend, Cloudflare Turnstile, payment-service (which owns the Xendit integration).
-Set them up with steps 1–7 of [`deployment-netlify.md`](deployment-netlify.md) first.
+Set them up with steps 1–7 of [`guides/netlify-deployment.md`](guides/netlify-deployment.md) first.
 The image is built on `node:24-alpine` (build and runtime stages); Dependabot ignores major Node bumps for the Dockerfile.
 The image is built on `node:24-alpine` (build and runtime stages).
 
@@ -26,7 +26,7 @@ The image is built on `node:24-alpine` (build and runtime stages).
      **and** in this `.env` (`lib/env.ts` checks them at runtime). Use the same values in both places.
 4. If the image is in GHCR: `docker login ghcr.io` with a token that can only read packages.
 5. nginx site proxying to `127.0.0.1:<PORT>`, then `sudo certbot --nginx -d <domain>`.
-6. Register the new domain's `https://<domain>/api/payments/webhook` as the app webhook URL in payment-service (see `payment.md`).
+6. Register the new domain's `https://<domain>/api/payments/webhook` as the app webhook URL in payment-service (see `architecture/payment-flow.md`).
 
 ## B. Build and deploy
 
@@ -64,7 +64,7 @@ curl -fsS https://<domain>/api/health
 ```
 
 `/api/health` only says the server is up; it does not check Supabase or other services. Then walk the smoke test in
-step 10 of [`deployment-netlify.md`](deployment-netlify.md) (register, email, small real payment, webhook).
+step 10 of [`guides/netlify-deployment.md`](guides/netlify-deployment.md) (register, email, small real payment, webhook).
 
 ## D. Operations
 
@@ -80,7 +80,7 @@ docker compose pull && docker compose up -d
 
 ### Database migrations
 
-Supabase schema changes are applied by hand in the Supabase SQL Editor (see `database-migration.md`); the container
+Supabase schema changes are applied by hand in the Supabase SQL Editor (see `architecture/database.md`); the container
 runs none. Keep them backward compatible (expand → deploy → contract) so a rollback keeps working.
 
 ### Backup & restore

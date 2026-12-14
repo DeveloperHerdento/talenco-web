@@ -6,9 +6,9 @@ Xendit integration, and payment-service reports results back through a signed we
 before touching `app/api/payment/`, `app/api/payments/`, `components/payment/` or
 `lib/payment-service.ts`.
 
-Related docs: step-by-step test guide [`testing-payment.md`](testing-payment.md), the reasons behind
-the code [`architecture/domain-logic.md`](architecture/domain-logic.md), schema
-[`database-migration.md`](database-migration.md).
+Related docs: step-by-step test guide [`../guides/payment-testing.md`](../guides/payment-testing.md), the reasons behind
+the code [`domain-logic.md`](domain-logic.md), schema
+[`database.md`](database.md).
 
 ## Actors
 
@@ -111,7 +111,7 @@ Three variables connect this app to payment-service: `PAYMENT_SERVICE_URL`, `PAY
 `PAYMENT_WEBHOOK_SECRET`. The key and secret are printed by `npm run app:create` in the
 payment-service repo (see `.env.example`). The webhook URL registered for the app must be this
 site's `/api/payments/webhook` (plural). Do not register any Talenco URL in the Xendit dashboard.
-Full variable list: [`env-troubleshooting.md`](env-troubleshooting.md).
+Full variable list: [`../ENVIRONMENT.md`](../ENVIRONMENT.md).
 
 ## Security decisions
 
