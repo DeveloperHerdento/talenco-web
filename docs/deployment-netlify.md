@@ -1,11 +1,14 @@
 # Deployment on Netlify — step by step (current hosting)
 
-Docker/VPS deployment: see `DEPLOYMENT.md`. Steps 1–7 below (Supabase, Resend, Upstash, Turnstile,
-Xendit, `NEXT_PUBLIC_APP_URL`) apply to both.
+Docker/VPS deployment: see [`DEPLOYMENT.md`](DEPLOYMENT.md). Steps 1–7 below (Supabase, Resend,
+Upstash, Turnstile, payment-service, `NEXT_PUBLIC_APP_URL`) apply to both.
 
 Follow in order. Each step depends on the one before it. Background/reference docs:
-`README.md` (base app), `payment.md` (Xendit architecture), `testing-payment.md` (test-mode
+`README.md` (base app), `payment.md` (payment architecture), `testing-payment.md` (test-mode
 checklist), `env-troubleshooting.md` (symptom → cause → fix for everything below).
+
+The app needs **Node 24** (`.nvmrc`, `engines` in `package.json`). Make sure the Netlify build uses
+it. <!-- VERIFY: how the Netlify site pins its Node version (no netlify.toml in the repo) -->
 
 ## 1. Confirm the business decisions that still need sign-off
 
@@ -14,9 +17,7 @@ wrong amount.
 
 - [x] Pricing is resolved: `lib/constants/payment.ts` → `PROGRAM_FEES` charges in **IDR**, computed
       from the approved JPY sticker price at the business-provided rate (¥1 = Rp112.99). The site
-      still displays JPY; charging happens in IDR (Xendit Sessions don't support JPY directly).
-- [ ] Real `INSTALLMENT_PAYMENT_DEADLINE` (`lib/constants/payment.ts`) — business-set per cohort,
-      confirm before each program run.
+      still displays JPY; charging happens in IDR. Checkout is full payment only.
 
 If the approved JPY price or conversion rate ever changes, update `PROGRAM_FEES` in
 `lib/constants/payment.ts` — it's the single source of truth for both currencies.
@@ -25,9 +26,9 @@ If the approved JPY price or conversion rate ever changes, update `PROGRAM_FEES`
 
 - [ ] Create (or confirm) the Supabase project you'll use for production — a **different**
       project from whatever you've been testing against, unless you're deliberately reusing it.
-- [ ] Run the full combined migration from `testing-payment.md` steps 1 and 1b against it: base
-      `registrations` table + Xendit columns + `locale` + the installment plan tables. A fresh
-      prod project has none of this.
+- [ ] Run the migration from `database-migration.md` §2 (or `testing-payment.md` steps 1, 1b, 1c)
+      against it: `registrations` with the payment columns, `processed_payment_events`, and the two
+      legacy installment tables that `/admin` still reads. A fresh prod project has none of this.
 - [ ] Copy `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` from that project's
       Settings → API page.
 
@@ -41,7 +42,7 @@ If the approved JPY price or conversion rate ever changes, update `PROGRAM_FEES`
 ## 4. Production Upstash Redis
 
 - [ ] Create (or confirm) a production Upstash Redis database.
-- [ ] Copy `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`.
+- [ ] Copy `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` (the read-write token).
 
 ## 5. Production Cloudflare Turnstile
 
@@ -50,35 +51,35 @@ If the approved JPY price or conversion rate ever changes, update `PROGRAM_FEES`
 - [ ] Add your **production domain** to its allowed-domains list.
 - [ ] Copy `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`.
 
-## 6. Production Xendit — switch to Live Mode
+## 6. Production payment-service
 
-This is the one that actually moves money — go slowly.
+Talenco holds no Xendit key. Xendit (live mode, CARDS channel enabled, business approval) is
+configured in payment-service; Xendit webhooks go to payment-service, not to Talenco.
 
-- [ ] In the Xendit dashboard, switch out of Test Mode.
-- [ ] Confirm your business account is approved for live transactions and the **CARDS channel is
-      enabled in live mode** — this can require KYC/business verification on Xendit's side; check
-      this _before_ assuming the integration is ready, not after launch.
-- [ ] Generate a new **production** API key: Settings → API Keys → Generate API key. Same scope
-      as before — **Money-in → Write**, everything else **None**. This key starts
-      `xnd_production_...`.
-- [ ] Xendit webhooks go to payment-service (`https://pay.herdento.com/webhooks/xendit`), not to Talenco. Talenco receives payment-service events at `/api/payments/webhook` (plural, set by `create-app --webhook-url`).
-- [ ] Set a **new** Callback Verification Token (don't reuse the ngrok/test one) —
-      `openssl rand -hex 32` works. This becomes `XENDIT_WEBHOOK_TOKEN`.
+- [ ] Confirm the production payment-service instance is on Xendit **live mode** with the CARDS
+      channel enabled — this can need KYC/business verification on Xendit's side; check it _before_
+      launch.
+- [ ] Register the production Talenco app in payment-service (`npm run app:create` in that repo) with
+      the webhook URL `https://<production-domain>/api/payments/webhook` (plural).
+- [ ] Copy the printed values into `PAYMENT_SERVICE_URL`, `PAYMENT_APP_KEY` and
+      `PAYMENT_WEBHOOK_SECRET`. Use new values for production; don't reuse test ones.
 
 ## 7. Set `NEXT_PUBLIC_APP_URL`
 
-Your real production domain, e.g. `https://talenco.example.com`. This feeds directly into
-Xendit's `success_return_url`/`cancel_return_url`/`origins` and every `/my?token=` link in emails
-— get it right before testing payments, or redirects and email links point at the wrong place.
+Your real production domain, e.g. `https://talenco.example.com`. It feeds the payment return URL and
+every `/my?token=` link in emails — get it right before testing payments, or redirects and email
+links point at the wrong place.
 
 ## 8. Set every env var in Netlify
 
-Netlify doesn't read your local `.env`/`.env.local` — nothing deploys with those. Site
-configuration → Environment variables:
+Netlify doesn't read your local `.env` — nothing deploys with it. Site configuration → Environment
+variables:
 
-- [ ] Add all vars from `env-troubleshooting.md`'s table (the "Import from a .env file" button
-      can bulk-add if you paste a `.env`-formatted block — just make sure it's your **production**
-      values, not local test ones).
+- [ ] Add every variable from `.env.example` (required ones are enforced by `lib/env.ts`: Supabase,
+      Resend, Upstash, Turnstile secret, `ADMIN_PASSWORD`, `PAYMENT_*`, `NEXT_PUBLIC_APP_URL`).
+      Optional: `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (needed for the real widget), `OPS_ALERT_EMAIL`.
+      The "Import from a .env file" button can bulk-add a `.env`-formatted block — make sure it's your
+      **production** values, not local test ones.
 - [ ] Check each variable's **deploy-context scope** — set to all contexts you need
       (Production, and Deploy previews/Branch deploys if you want PR builds to succeed too). This
       was the exact cause of an earlier failed PR-preview build in this project.
@@ -98,32 +99,30 @@ configuration → Environment variables:
 ## 10. Smoke-test the whole flow, for real, on production infrastructure
 
 Don't skip this because test mode worked — production is a different Supabase project, different
-Resend domain, different Xendit mode, different webhook URL. Any of those can be misconfigured
-independently.
+Resend domain, different payment-service/Xendit mode, different webhook URL. Any of those can be
+misconfigured independently.
 
 - [ ] Walk the register wizard on the live domain, choose "payment," submit.
 - [ ] Confirm the registration confirmation email arrives (from your verified domain, not
       sandbox) and its `/my?token=` link works.
 - [ ] Pay with a **real card, a small real amount** (not a test card — you're in live mode now).
       Confirm the webhook lands, `registrations.status` flips to `paid` in the production
-      Supabase table, and the payment confirmation email arrives.
-- [ ] If you tested the installment path: confirm `/my?token=` shows the installment progress
-      panel, pay the next installment, confirm that webhook and email too.
+      Supabase table, the payment-received email arrives, and `/my?token=` shows the thank-you note
+      and the LINE group invite.
 - [ ] Check the Xendit dashboard (live mode) shows the transaction as settled.
+- [ ] Open `/admin`, log in, and confirm the registration shows as paid.
 
 ## 11. Optional hardening (not a launch blocker, but worth knowing)
 
-- No CSP/security headers are currently active — `README.md` describes middleware that doesn't
-  actually exist in this codebase (only `backup/middleware.ts`, unused). The real `proxy.ts` only
+- No CSP/security headers are configured (`next.config.ts` sets none). The real `proxy.ts` only
   handles locale routing. Worth a follow-up pass for a payment-handling app.
 - No error monitoring (Sentry etc.) — currently just structured JSON logs via `lib/logger.ts`,
   visible in Netlify's function logs.
-- No refund flow, no webhook-retry/reconciliation cron — see `payment.md` → "Known gaps" for the
-  full list of what's deliberately out of scope for this MVP.
+- No refund flow and no webhook reconciliation job — see `payment.md` → "Known gaps".
 
 ## After launch
 
 - Rotate any key that was ever pasted somewhere it shouldn't have been (chat, screenshots,
   tickets) — see `env-troubleshooting.md`'s checklist item 5.
-- Keep test-mode Xendit keys and production keys clearly separate — never let a `xnd_development_...`
-  key end up in the production env vars by copy-paste habit.
+- Keep test and production values clearly separate — never let a test `PAYMENT_APP_KEY` or webhook
+  secret end up in the production env vars by copy-paste habit.

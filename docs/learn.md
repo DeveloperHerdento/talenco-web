@@ -1,14 +1,11 @@
 # TalenCo — Full Project Learning Guide
 
-> **Update 2026-11-22:** new payments go through payment-service (`lib/payment-service.ts`,
-> `app/api/payment/checkout`, `app/api/payment/order`, `app/api/payments/webhook`). The routes
-> `/api/payment/session`, `/api/payment/installment-session`, `/api/payment/status` and
-> `/api/payment/installment-run-schedule` and the `INSTALLMENT_CRON_SECRET` variable were removed.
-> Sections below that mention them describe the old direct-Xendit flow and are kept for history.
-
 > A complete reference for understanding Next.js 16, this project's real architecture, data flow,
 > security, and third-party configuration. Every example below is traced to an actual file in this
 > repo — if you find one that isn't, the code has moved and this doc needs a fix.
+>
+> Payments go through **payment-service** (a separate internal service that talks to Xendit).
+> This app never calls Xendit directly and holds no Xendit key. Checkout is full payment only.
 
 ---
 
@@ -88,8 +85,8 @@ export async function POST(request: NextRequest) {
 }
 ```
 
-They run **server-side only** — safe to touch secrets, the Supabase service-role key, Xendit's
-secret key, etc.
+They run **server-side only** — safe to touch secrets, the Supabase service-role key, the payment-service app
+key, etc.
 
 ### `params` and `searchParams` are Promises
 
@@ -116,7 +113,7 @@ export default async function MyRegistrationPage({
 ## 2. Project File Structure
 
 ```
-talenco/
+talenco-web/
 ├── app/
 │   ├── [lang]/                       # Every page lives under a locale segment
 │   │   ├── layout.tsx                # Loads the dictionary, sets <html lang>, JSON-LD, fonts
@@ -126,57 +123,64 @@ talenco/
 │   │   ├── my/page.tsx               # Token-based status page + payment entry point
 │   │   └── (legal)/{privacy,terms}/page.tsx
 │   │
+│   ├── admin/                        # Not locale-prefixed; auth-gated by layout.tsx
+│   │   ├── layout.tsx, loading.tsx
+│   │   ├── login/page.tsx
+│   │   └── page.tsx                  # Registrations + inquiries dashboard
+│   │
 │   ├── api/                          # NOT locale-prefixed
+│   │   ├── health/route.ts           # GET  — liveness check (Docker healthcheck)
 │   │   ├── register/route.ts         # POST /api/register
-│   │   └── payment/
-│   │       ├── session/route.ts               # POST — full-payment session
-│   │       ├── installment-session/route.ts   # POST — installment 1 (saves a card token)
-│   │       ├── installment-charge-now/route.ts# POST — "pay next"/"pay all remaining"
-│   │       ├── installment-run-schedule/route.ts # GET — daily auto-charge, secret-protected
-│   │       ├── installment-status/route.ts    # GET  — polled installment progress
-│   │       ├── webhook/route.ts               # POST — Xendit calls this
-│   │       └── status/route.ts                # GET  — polled by the client
+│   │   ├── payment/
+│   │   │   ├── checkout/route.ts     # POST — creates the order + card session in payment-service
+│   │   │   └── order/route.ts        # GET  — polled by the client for the order status
+│   │   ├── payments/
+│   │   │   └── webhook/route.ts      # POST — signed events from payment-service
+│   │   └── admin/{login,logout}/route.ts
 │   │
 │   ├── global-not-found.tsx
 │   ├── globals.css
-│   ├── robots.ts / sitemap.ts
+│   └── robots.ts / sitemap.ts
 │
 ├── components/
-│   ├── course/      Curriculum + scheme content (CourseSchemes.tsx has the JPY sticker prices)
-│   ├── layout/       Navbar, Footer, LangToggle, MobileDrawer
-│   ├── payment/       PaymentStep, InitialPaymentPanel, InstallmentPaymentPanel, PaymentSuccessBadge,
-│   │                  useXenditCardSession.ts (shared hook), pollPaymentStatus.ts
-│   ├── register/      RegisterForm, RegisterSidebar
-│   ├── sections/      Landing page sections
-│   ├── ui/            Button, Reveal, FadeUp, SectionHeading, ...
-│   └── docs/          DocHero/DocLayout/DocSidebar — shared shell for course + /my pages
+│   ├── admin/        AdminTable, AdminTabs, InquiriesTable, RegistrationRow, Pager, SearchInput, ...
+│   ├── course/       Curriculum + scheme content (CourseSchemes.tsx has the JPY sticker prices)
+│   ├── docs/         DocHero/DocLayout/DocSidebar — shared shell for course + /my pages
+│   ├── layout/       Navbar, Footer, LangToggle, MobileDrawer, Logo
+│   ├── payment/      PaymentStep, InitialPaymentPanel, PaymentSuccessBadge, LineGroupInvite,
+│   │                 SecurityDisclaimer, useXenditCardSession.ts (hook), pollPaymentStatus.ts
+│   ├── register/     RegisterForm, RegisterSidebar, Steps, Fields
+│   ├── sections/     Landing page sections
+│   └── ui/           Button, Reveal, FadeUp, SectionHeading, ...
 │
 ├── lib/
 │   ├── constants/     Static content, nav links, and PROGRAM_FEES pricing logic (payment.ts)
-│   ├── i18n/
-│   │   ├── locales.ts          LOCALES, DEFAULT_LOCALE, LOCALE_COOKIE, isLocale()
-│   │   ├── dictionary.ts       Dictionary TypeScript type
-│   │   ├── get-dictionary.ts   Loads the right dictionary module for a locale
-│   │   └── dictionaries/{en,ja}.ts   The actual translated strings
-│   ├── env.ts          Server-only env var validation (throws at import time)
-│   ├── supabase.ts     Supabase client (service-role key)
-│   ├── xendit.ts        createCardPaymentSession() — Xendit Sessions API
-│   ├── ratelimit.ts     Upstash rate limiters (no-op in dev — see below)
-│   ├── resend.ts        Resend email client
-│   ├── logger.ts         Structured JSON logger
-│   ├── request.ts        getClientIp() / getClientIpFromHeaders()
-│   └── html.ts            htmlEscape() — XSS prevention for emails
+│   ├── i18n/          locales.ts, dictionary.ts, get-dictionary.ts, dictionaries/{en,ja}.ts
+│   ├── admin/         status.ts (admin status badges), usePaginatedList, useLoadingPulse
+│   ├── emails/        layout.ts (logo header), payment.ts (payment-received email)
+│   ├── env.ts             Server-only env var validation (throws at import time)
+│   ├── supabase.ts        Supabase client (service-role key)
+│   ├── payment-service.ts payment-service client + webhook signature check
+│   ├── admin-auth.ts      Admin session cookie (Redis-backed)
+│   ├── ratelimit.ts       Upstash rate limiters (no-op in dev)
+│   ├── redis.ts           Upstash Redis client (null in dev)
+│   ├── resend.ts          Resend email client
+│   ├── alerts.ts          sendOpsAlert() — ops email helper (not called anywhere yet)
+│   ├── logger.ts          Structured JSON logger
+│   ├── request.ts         getClientIp() / getClientIpFromHeaders()
+│   ├── html.ts            htmlEscape() — XSS prevention for emails
+│   └── timing-safe.ts     Constant-time string comparison
 │
 ├── hooks/            useMobile.ts, useScrolled.ts
 ├── proxy.ts          Locale routing (see section 4) — this project has NO middleware.ts
-├── next.config.ts
+├── next.config.ts    output: "standalone", globalNotFound, allowedDevOrigins from DEV_ALLOWED_ORIGIN
+├── Dockerfile, docker-compose.yml
 └── package.json
 ```
 
-There is no `orders` table, no `installment_schedules` table, no `/checkout` page, and no
-`/api/xendit-webhook` route in this codebase — those belonged to an earlier, different design that
-was never built. Everything is driven off one `registrations` row per applicant (schema in
-`testing-payment.md`).
+Everything is driven off one `registrations` row per applicant (schema in `database-migration.md`).
+The `installment_plans` and `installments` tables are kept only as read-only history that `/admin`
+still displays; nothing writes to them any more.
 
 ---
 
@@ -197,25 +201,25 @@ const REQUIRED_SERVER = [
   "UPSTASH_REDIS_REST_URL",
   "UPSTASH_REDIS_REST_TOKEN",
   "TURNSTILE_SECRET_KEY",
-  "XENDIT_SECRET_KEY",
-  "XENDIT_WEBHOOK_TOKEN",
+  "ADMIN_PASSWORD",
+  "PAYMENT_SERVICE_URL",
+  "PAYMENT_APP_KEY",
+  "PAYMENT_WEBHOOK_SECRET",
 ] as const;
 
-for (const key of [...REQUIRED_SERVER, ...REQUIRED_PUBLIC]) {
-  if (!process.env[key])
-    throw new Error(`Missing required environment variable: ${key}`);
-}
-
-export const env = {
-  supabaseServiceKey: process.env.SUPABASE_SERVICE_ROLE_KEY! /* ... */,
-};
+const REQUIRED_PUBLIC = [
+  "NEXT_PUBLIC_SUPABASE_URL",
+  "NEXT_PUBLIC_APP_URL",
+] as const;
 ```
+
+A missing variable throws `Missing required environment variable: <KEY>`. The one exception: when
+`GITHUB_ACTIONS=true` during `next build` (`NEXT_PHASE=phase-production-build`), placeholders are
+filled in so CI can build without secrets. `OPS_ALERT_EMAIL` is optional (`env.opsAlertEmail` is
+`null` when empty).
 
 `import "server-only"` is a real npm package whose module body throws if it's ever pulled into a
 client bundle — a compile-time guard against accidentally shipping secrets to the browser.
-
-**Why `!` at the end?** TypeScript can't see the loop above proved the key exists — `!` tells it
-"trust me." Safe here specifically because the loop already ran.
 
 ### `lib/supabase.ts` — Database Client
 
@@ -235,24 +239,22 @@ const redis = isDev
 function make(build: () => Ratelimit): Ratelimit {
   return isDev ? noop : build();
 }
-
-export const registerLimiter = make(
-  () =>
-    new Ratelimit({
-      redis: redis!,
-      limiter: Ratelimit.slidingWindow(5, "1 h"),
-      prefix: "rl:register",
-    }),
-);
 ```
 
 **This means local dev never touches Upstash at all** — every `.limit()` call just returns
 `{ success: true }` immediately when `NODE_ENV=development`. You don't need an Upstash account to
 run this project locally.
 
-Five limiters exist: `registerLimiter` (5/hr/IP), `emailRegisterLimiter` (1/24hr/email),
-`checkoutLimiter` (3/hr/IP, full-payment session), `installmentCheckoutLimiter` (3/hr/IP,
-installment session + pay-early), `statusLimiter` (30/hr/IP, `/my` + `/api/payment/status`).
+Six limiters exist:
+
+| Limiter                | Limit            | Used by                                                   |
+| ---------------------- | ---------------- | --------------------------------------------------------- |
+| `registerLimiter`      | 5 / hour / IP    | `POST /api/register`                                      |
+| `emailRegisterLimiter` | 1 / 24 h / email | `POST /api/register`                                      |
+| `checkoutLimiter`      | 3 / hour / IP    | `POST /api/payment/checkout`                              |
+| `adminLoginLimiter`    | 10 / hour / IP   | `POST /api/admin/login`                                   |
+| `statusLimiter`        | 30 / hour / IP   | `GET /api/payment/order`, the `/my` page                  |
+| `webhookLimiter`       | 20 / minute / IP | `POST /api/payments/webhook` (only after a bad signature) |
 
 ### `lib/html.ts` — XSS Prevention in Emails
 
@@ -277,31 +279,26 @@ client.
 (Server Components, which don't get a `NextRequest`) both read `x-forwarded-for` and take the
 first (leftmost = original client) value.
 
-### `lib/xendit.ts` — Xendit Sessions API Client
+### `lib/payment-service.ts` — payment-service Client
 
-```ts
-export async function createCardPaymentSession(params: CreateSessionParams): Promise<XenditSessionResult> {
-  const res = await fetch("https://api.xendit.co/sessions", {
-    method: "POST",
-    headers: { Authorization: `Basic ${Buffer.from(`${env.xenditSecretKey}:`).toString("base64")}` },
-    body: JSON.stringify({
-      reference_id: params.referenceId,
-      session_type: "PAY",
-      mode: "COMPONENTS",              // embedded card form, not a hosted redirect page
-      allowed_payment_channels: ["CARDS"],
-      components_configuration: { origins: params.origins },  // key is origin-locked
-      ...
-    }),
-  });
-  ...
-}
-```
+A thin `fetch` wrapper around payment-service. Every call sends `x-app-key: PAYMENT_APP_KEY`, has a
+15 s timeout and `cache: "no-store"`; a non-2xx response becomes a `PaymentServiceError(status, code, message)`.
 
-This is the **Sessions API**, not the older Invoice API — the card form renders in an iframe on
-your own page (`components_sdk_key` mounts it client-side via `xendit-components-web`), there's no
-redirect to a Xendit-hosted checkout page.
+| Export                 | payment-service call          | Used by                                       |
+| ---------------------- | ----------------------------- | --------------------------------------------- |
+| `createCheckout(req)`  | `POST /v1/checkouts`          | `/api/payment/checkout`                       |
+| `getOrder(orderId)`    | `GET /v1/orders/{id}`         | `/api/payment/checkout`, `/api/payment/order` |
+| `verifyPaymentEvent()` | — (local HMAC check)          | `/api/payments/webhook`                       |
+| `chargeNow()`          | `POST /v1/orders/{id}/charge` | not called by this app                        |
 
----
+The card form is still Xendit's embedded Components widget, but the **Components SDK key** comes
+from payment-service (`components_sdk_key` in the checkout response), not from this app. Card data
+goes from the browser straight to Xendit's iframe and never touches this server.
+
+`verifyPaymentEvent(raw, timestamp, signature)` recomputes `HMAC-SHA256(PAYMENT_WEBHOOK_SECRET,
+"<timestamp>.<raw body>")`, rejects timestamps more than 300 s from now, and accepts a
+comma-separated `x-signature` (`v1=<hex>[,v1=<hex>]`, two values during secret rotation) if any
+entry matches in constant time.
 
 ## 4. i18n — How Locale Routing Actually Works
 
@@ -399,98 +396,63 @@ const [turnstileOk, dupResult] = await Promise.all([
 
 Independent operations — no reason to wait for one before starting the other.
 
-### `POST /api/payment/session`
+### `POST /api/payment/checkout`
 
-Identifies the registration by `accessToken` alone, **atomically claims** a "no active session"
-slot with a single conditional `UPDATE` before ever calling Xendit, creates the session, persists
-the session id + expected amount. The installment routes (`installment-session/route.ts` and
-friends) follow a related but distinct claim pattern — see "Installment plan" in `payment.md`.
+Called from `/my` when the applicant clicks "Enter Card Details". Body: `{ accessToken, scheme }`
+(`scheme` is `online` or `onsite`). **The amount is never client-supplied** — the server looks it up
+with `resolveAmount()` in `lib/constants/payment.ts`.
 
-```ts
-// The atomic claim — a plain read-then-write would let two concurrent requests both pass
-// a check and each create a live Xendit session (the classic TOCTOU race).
-const { data: claimed } = await supabase
-  .from("registrations")
-  .update({
-    xendit_session_id: "__claiming__",
-    xendit_session_expires_at: claimExpiresAt,
-  })
-  .eq("id", reg.id)
-  .neq("status", "paid")
-  .or(
-    `xendit_session_id.is.null,xendit_session_expires_at.lt.${new Date().toISOString()}`,
-  )
-  .select("id")
-  .maybeSingle();
-
-if (!claimed) return Response.json({ error: "..." }, { status: 409 }); // someone else already claimed it
+```
+rate limit (checkoutLimiter, 3/hr/IP)            → 429
+parse + Zod (accessToken uuid, scheme enum)      → 400
+SELECT registration by access_token              → 404 if none
+status already "paid"                            → 409
+existing payment_order_id? getOrder():
+  EXPIRED / CANCELED  → new app_order_id (<reg.id>:2, :3, ...)
+  AWAITING_PAYMENT    → reuse the same app_order_id (idempotent retry)
+  anything else       → 409 "payment already in progress"
+createCheckout({ type: "ONE_TIME", mode: "COMPONENTS", currency: "IDR", amount, ... })
+UPDATE registrations: scheme, payment_type = "full", display_amount (JPY),
+  and on a new order: payment_order_id, payment_status = null, payment_version = 0, installments_paid = 0
+→ { orderId, sdkKey, expiresAt, amount, currency }
 ```
 
-Postgres only lets one concurrent `UPDATE`'s `WHERE` clause actually match a row — so only one
-request can ever win the claim, with zero Xendit calls made by the loser. The 5-minute
-`expires_at` on the sentinel means a failed Xendit call after claiming doesn't leave the row stuck
-— a later retry can reclaim the slot once it expires.
+Failures talking to payment-service return `502`; a `409` from the service is shown as "payment in
+progress". The rationale for the deterministic `app_order_id` is in
+`docs/architecture/domain-logic.md`.
 
-**Amount is never client-supplied** — the client sends `scheme` only, the server looks up the
-full price via `resolveAmount()` in `lib/constants/payment.ts`.
+### `GET /api/payment/order?token=`
 
-### `POST /api/payment/webhook`
+Rate-limited (`statusLimiter`). Finds the registration by `access_token`, reads the order from
+payment-service and returns `{ status }` (an `OrderStatus` such as `COMPLETED`). The browser polls it
+after Xendit's `session-complete` event, so the UI does not have to wait for the webhook. `404`
+without a token match or order id, `502` if payment-service is unreachable. It never writes to
+Supabase.
 
-Xendit calls this when a payment session completes. It's the **sole authority** for marking a
-registration paid.
+### `POST /api/payments/webhook`
 
-```ts
-function tokenValid(header: string | null): boolean {
-  if (!header) return false;
-  const a = Buffer.from(header);
-  const b = Buffer.from(env.xenditWebhookToken);
-  if (a.length !== b.length) return false;
-  return timingSafeEqual(a, b); // constant-time compare — a naive === leaks timing info an attacker can exploit
-}
+payment-service calls this when an order changes. It is the **only** writer of payment state on
+`registrations` and the sole authority for marking a registration paid. Register this URL when
+creating the app in payment-service (`create-app --webhook-url`); do not register any Talenco URL in
+the Xendit dashboard (Xendit talks to payment-service only).
+
+```
+read the raw body
+verifyPaymentEvent(raw, x-timestamp, x-signature)  → 401 (rate-limited by webhookLimiter)
+Zod parse the event; malformed → log + 200 { received: true }
+find registration by payment_order_id             → none: log + 200
+UPDATE registrations (mirror of the order snapshot)
+       WHERE payment_order_id = order.id AND payment_version < order.version
+INSERT processed_payment_events(id)               → 23505 = already processed, 200 and stop
+payment.succeeded on a ONE_TIME order → sendPaidEmail() (once per event id)
+→ 200 { received: true }
 ```
 
-**Why `timingSafeEqual` instead of `===`?** Regular comparison stops at the first mismatched
-character — an attacker measuring response time can guess the token one character at a time.
-`timingSafeEqual` always takes the same time regardless of where (or whether) the strings differ.
-
-```ts
-const { data: reg } = await supabase
-  .from("registrations")
-  .select(selectCols)
-  .eq("xendit_session_id", paymentSessionId)
-  .maybeSingle();
-```
-
-**The mutation itself does the amount cross-check — not a separate read-then-write:**
-
-```ts
-const { data: updated } = await supabase
-  .from("registrations")
-  .update({
-    status: "paid",
-    paid_at: new Date().toISOString(),
-    xendit_payment_id: paymentId,
-  })
-  .eq("xendit_session_id", paymentSessionId)
-  .eq("expected_amount", amount)
-  .eq("expected_currency", currency)
-  .neq("status", "paid")
-  .select("id, email, full_name")
-  .maybeSingle();
-```
-
-If zero rows update, a **separate read-only query** figures out why (not found / already paid /
-amount mismatch) purely to pick the right HTTP response — it never gates the mutation. Xendit
-retries webhooks up to 6x if it doesn't get a 2xx back; because the update's `WHERE` clause already
-excludes already-paid rows, a retry landing on an already-processed payment is a safe no-op, not a
-double-charge or duplicate email.
-
-### `GET /api/payment/status`
-
-Tiny read-only lookup by `accessToken`, rate-limited. Polled by the client (`pollPaymentStatus.ts`)
-after Xendit's `session-complete` browser event fires — that event only means the _card_ was
-authorized, not that the webhook has actually reached this server and updated the database. The UI
-waits for the poll to confirm before declaring success.
+The mirror maps the order status to `payment_status` (`AWAITING_PAYMENT → pending`,
+`ACTIVE → active`, `COMPLETED → paid`, `PAST_DUE → past_due`, `CANCELED → canceled`,
+`EXPIRED → null`). For `active` or `paid` it also sets `status = "paid"` and `paid_at` (earliest
+succeeded payment, else now). The `payment_version < order.version` guard makes the update
+idempotent and ignores out-of-order events.
 
 ---
 
@@ -498,11 +460,10 @@ waits for the poll to confirm before declaring success.
 
 ### `components/payment/useXenditCardSession.ts` — Shared Payment Hook
 
-`PaymentStep` uses this hook for full payment (the installment flow uses its own redirect-based
-flow instead — see "Installment plan" in `payment.md`):
+`PaymentStep` uses this hook:
 
 ```
-start(createSession) → POST the session-create endpoint → mount xendit-components-web
+start(createSession) → POST /api/payment/checkout → mount xendit-components-web with the returned sdkKey
   → listen for: init (render the card form), submission-ready/not-ready,
     session-complete (→ confirmPaid() poll, then onPaid()), session-expired-or-canceled, fatal-error
 
@@ -510,8 +471,10 @@ pay() → components.submit()   // triggers the card charge
 ```
 
 If `CARDS` isn't an active channel on the business account, `handleInit` falls back to
-`components.createChannelPickerComponent()` (full channel picker) instead of a hard error — a
-merchant-side configuration gap doesn't block payment entirely.
+`components.createChannelPickerComponent()` (full channel picker) instead of a hard error.
+
+`PaymentStep` passes `confirmPaid` = `pollPaymentStatus(...)`, which polls `GET /api/payment/order`
+(8 attempts, 1.2 s apart) until the status is `COMPLETED` or `ACTIVE`.
 
 ### `components/register/RegisterForm.tsx` — 4-Step Wizard
 
@@ -522,18 +485,27 @@ renders the Cloudflare Turnstile widget explicitly once the user reaches the fin
 On submit, `nextStep: "payment"` vs `"info"` decides what the confirmation email says — but either
 way `RegisterForm` itself always finishes by showing a thank-you screen; the actual payment step
 happens later, from the `/[lang]/my?token=` link in that email (see `InitialPaymentPanel`), not
-inline in the wizard. A full-page 3DS redirect landing back on `/register` would show a blank form
-with no memory of what just happened — `/my` re-derives the true status from the database via the
-token regardless of how the user got there.
+inline in the wizard.
 
 ### `app/[lang]/my/page.tsx` — Status Page
 
-Server Component. Looks up the registration by `?token=`, then conditionally renders:
+Server Component, rate-limited by `statusLimiter`. Looks up the registration by `?token=`, then:
 
-- `InitialPaymentPanel` — when `!isPaid && next_step === "payment"`
-- `InstallmentPaymentPanel` — when `isPaid && payment_type === "installment"`
+- shows the registration card (program, "Full Payment", fee in JPY excluding tax, reference number
+  `TC-<first 8 chars of id>`, and amount paid / payment date once paid) unless payment is still due;
+- when `status = "paid"`: adds a thank-you note and the `LineGroupInvite` (participant LINE group);
+- when `status !== "paid"` and `next_step === "payment"`: renders `InitialPaymentPanel`, which
+  wraps `PaymentStep` and shows the success state plus the LINE invite after payment.
 
-`/my` itself just decides which one (if either) to show, based on the row it already fetched.
+Rows whose `payment_type` is `installment` (legacy data) are only labelled as installment here;
+there is no installment panel any more.
+
+### `app/admin/page.tsx` — Admin Dashboard
+
+Behind the shared-password session (`lib/admin-auth.ts`). Loads the latest 200 registrations, splits
+them by `next_step` into payment rows and inquiries, and for payment rows also reads
+`installment_plans`/`installments` so legacy installment registrants keep showing their history.
+Status badges come from `lib/admin/status.ts`.
 
 ---
 
@@ -546,10 +518,10 @@ Request
   ├─[3] Zod Validation ────────── reject malformed input, coerce types
   ├─[4] Turnstile (CAPTCHA) ───── verify human interaction on registration
   ├─[5] Duplicate-email Check ─── one registration per email
-  ├─[6] Atomic session claim ──── no double-session race on payment creation
+  ├─[6] Server-side pricing ───── client sends scheme only; amount comes from PROGRAM_FEES
   ├─[7] htmlEscape() ──────────── prevent XSS in confirmation emails
-  ├─[8] timingSafeEqual ────────── prevent timing attacks on the webhook token
-  └─[9] Amount cross-check ────── the webhook mutation itself enforces expected amount/currency
+  ├─[8] HMAC webhook signature ── x-timestamp + x-signature, 5-minute window, constant-time compare
+  └─[9] Version guard + dedupe ── payment_version and processed_payment_events make events idempotent
 ```
 
 Row Level Security is optional defense-in-depth only — every DB call goes through
@@ -575,21 +547,19 @@ looks identical to "not found," so there's nothing to enumerate.
 
 3. Email contains a link to /[lang]/my?token=<accessToken>
    If nextStep was "payment": /my renders InitialPaymentPanel
-     → POST /api/payment/session (atomic claim → Xendit session created)
+     → POST /api/payment/checkout (payment-service creates the order + Components SDK key)
      → embedded card form (iframe) renders inline, no redirect
      → user submits card → Xendit fires "session-complete" client-side
-     → client polls /api/payment/status until status flips to "paid"
+     → client polls GET /api/payment/order until the status is COMPLETED/ACTIVE
 
-4. Xendit also calls POST /api/payment/webhook server-side (this is the real source of truth)
-     → verify token → find registration by xendit_session_id → atomic UPDATE with
-       amount/currency cross-check → status = "paid" → confirmation email
+4. Xendit notifies payment-service; payment-service signs an event and calls
+   POST /api/payments/webhook (this is the real source of truth)
+     → verify signature → find registration by payment_order_id → version-guarded UPDATE
+       (status = "paid", paid_at) → dedupe insert → payment-received email
 
-5. If payment_type was "installment": /my instead shows InstallmentPaymentPanel — a fixed
-   4x saved-card plan on Xendit's Payments API (a different surface than the Sessions API
-   used above). See "Installment plan" in payment.md for the full flow.
-
-6. User can revisit /[lang]/my?token=<accessToken> any time to check status —
-   no login required, the token IS the credential.
+5. User can revisit /[lang]/my?token=<accessToken> any time to check status —
+   no login required, the token IS the credential. Paid users see the thank-you note and
+   the LINE group invite.
 ```
 
 ---
@@ -601,16 +571,18 @@ looks identical to "not found," so there's nothing to enumerate.
 1. [supabase.com](https://supabase.com) → New Project → region **Northeast Asia (Tokyo)**
 2. Project Settings → API → copy **Project URL** (`NEXT_PUBLIC_SUPABASE_URL`) and **service_role**
    key (`SUPABASE_SERVICE_ROLE_KEY`) — never expose the service_role key to the browser
-3. SQL Editor → run the full migration from **`testing-payment.md`, step 1**
+3. SQL Editor → run the migration from **`database-migration.md`** (same SQL as `testing-payment.md`, step 1)
 
-### Xendit — Payment Gateway
+### payment-service — Payments
 
-1. [dashboard.xendit.co](https://dashboard.xendit.co) → sign up → starts in Test Mode
-2. Settings → API Keys → Generate → scope **Money-in → Write** → copy (`XENDIT_SECRET_KEY`)
-3. Settings → Callbacks → register `https://pay.herdento.com/webhooks/xendit` (payment-service, not Talenco), set a **Callback
-   Verification Token** (`XENDIT_WEBHOOK_TOKEN`, same value both places)
-4. Confirm the **CARDS** channel is enabled
-5. Test card numbers and the full end-to-end checklist: `testing-payment.md`
+Xendit is configured inside payment-service, not in this app: there is no Xendit key or Xendit
+webhook token here. This app needs three values:
+
+1. Run `npm run app:create` in the payment-service repo to register Talenco as an app, with this app's
+   `/api/payments/webhook` URL as the webhook URL. It prints the app key and the webhook secret.
+2. Set `PAYMENT_SERVICE_URL`, `PAYMENT_APP_KEY` and `PAYMENT_WEBHOOK_SECRET` from that output.
+3. In payment-service's Xendit setup, confirm the **CARDS** channel is enabled.
+4. Test card numbers and the full end-to-end checklist: `testing-payment.md`
 
 ### Resend — Email
 
@@ -620,10 +592,10 @@ looks identical to "not found," so there's nothing to enumerate.
 4. Dev shortcut with no domain: `RESEND_FROM_EMAIL=onboarding@resend.dev` (only sends to your own
    Resend signup address)
 
-### Upstash — Redis (rate limiting)
+### Upstash — Redis (rate limiting + admin sessions)
 
 1. [console.upstash.com](https://console.upstash.com) → Create Database → Regional, Tokyo
-2. REST API tab → copy `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`
+2. REST API tab → copy `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` (the read-write token)
 3. Not needed for local dev at all — `lib/ratelimit.ts` no-ops when `NODE_ENV=development`
 
 ### Cloudflare Turnstile — CAPTCHA
@@ -639,25 +611,31 @@ looks identical to "not found," so there's nothing to enumerate.
 ## 10. Environment Variables Reference
 
 See **`env-troubleshooting.md`** for the authoritative table (sensitivity, where to get each one,
-and symptom → cause → fix). Quick copy for `.env.local`:
+and symptom → cause → fix). `.env.example` lists every variable the code reads. Quick copy for
+`.env` (placeholders only):
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://xxxxxxxxxxxx.supabase.co
-SUPABASE_SERVICE_ROLE_KEY=eyJhbGci...
+SUPABASE_SERVICE_ROLE_KEY=
 
-XENDIT_SECRET_KEY=xnd_development_xxxxxxxxxxxxxxxxxxxx
-XENDIT_WEBHOOK_TOKEN=your-random-webhook-secret
+PAYMENT_SERVICE_URL=http://127.0.0.1:4000
+PAYMENT_APP_KEY=pk_talenco_xxxx
+PAYMENT_WEBHOOK_SECRET=whsec_xxxx
 
-RESEND_API_KEY=re_xxxxxxxxxxxxxxxxxxxx
-RESEND_FROM_EMAIL=onboarding@resend.dev
+RESEND_API_KEY=re_xxxx
+RESEND_FROM_EMAIL=noreply@example.com
+OPS_ALERT_EMAIL=
 
 UPSTASH_REDIS_REST_URL=https://xxxx.upstash.io
-UPSTASH_REDIS_REST_TOKEN=AXxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+UPSTASH_REDIS_REST_TOKEN=
 
-NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA
 TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+NEXT_PUBLIC_TURNSTILE_SITE_KEY=
 
-NEXT_PUBLIC_APP_URL=http://localhost:3000
+ADMIN_PASSWORD=
+
+NEXT_PUBLIC_APP_URL=http://127.0.0.1:3000
+DEV_ALLOWED_ORIGIN=
 ```
 
 `NEXT_PUBLIC_` prefix = shipped to the browser bundle. No prefix = server-only. Never add the
@@ -667,7 +645,8 @@ prefix to anything secret.
 
 ## 11. Deployment
 
-This project deploys to **Netlify**, not Vercel — there's no `vercel.json`/cron config to maintain.
-Full launch checklist, in order (pricing sign-off, per-service production setup, env var scoping,
-smoke test): **`deployment-netlify.md`**. Netlify-specific env var quirks (secrets-scanner false positives
-on `NEXT_PUBLIC_*` vars, per-context scoping): **`env-troubleshooting.md`**.
+The site currently runs on **Netlify**, and a Docker image (Node 24, Next.js standalone) plus
+`docker-compose.yml` are available for a server. Full launch checklist, in order (pricing sign-off,
+per-service production setup, env var scoping, smoke test): **`deployment-netlify.md`**. Docker
+build, run and rollback: **`DEPLOYMENT.md`**. Netlify-specific env var quirks (secrets-scanner false
+positives on `NEXT_PUBLIC_*` vars, per-context scoping): **`env-troubleshooting.md`**.

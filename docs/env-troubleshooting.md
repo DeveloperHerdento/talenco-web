@@ -13,15 +13,24 @@ it, and maps the specific failures we've actually hit to their fix.
 | `RESEND_FROM_EMAIL`              | Yes                                                                    | No — it's your public contact email anyway | Whatever verified-domain address you send from               |
 | `UPSTASH_REDIS_REST_URL`         | Yes                                                                    | Medium                                     | Upstash dashboard → your DB                                  |
 | `UPSTASH_REDIS_REST_TOKEN`       | Yes                                                                    | **High** — read/write access to the DB     | Upstash dashboard → your DB → reset REST token               |
+| `ADMIN_PASSWORD`                 | Yes                                                                    | **High** — single shared `/admin` password | Choose one; store it in your password manager                |
+| `PAYMENT_SERVICE_URL`            | Yes                                                                    | No — base URL only                         | Where payment-service runs (local: `http://127.0.0.1:4000`)  |
+| `PAYMENT_APP_KEY`                | Yes                                                                    | **High** — authenticates this app          | Printed by `npm run app:create` in the payment-service repo  |
+| `PAYMENT_WEBHOOK_SECRET`         | Yes                                                                    | **High** — signs/verifies webhook events   | Printed by `npm run app:create` in the payment-service repo  |
 | `TURNSTILE_SECRET_KEY`           | Yes                                                                    | Medium                                     | Cloudflare dashboard → Turnstile → your site                 |
 | `NEXT_PUBLIC_SUPABASE_URL`       | Yes                                                                    | No — meant to be public                    | Supabase dashboard → Settings → API                          |
 | `NEXT_PUBLIC_APP_URL`            | Yes                                                                    | No — it's your own domain                  | Your deployed domain, or the ngrok URL while testing locally |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Not enforced by `lib/env.ts`, but needed for the real widget to render | No — meant to be public                    | Cloudflare dashboard → Turnstile → your site                 |
+| `OPS_ALERT_EMAIL`                | Optional                                                               | No                                         | Inbox for payment-reconciliation alerts (`lib/alerts.ts`)    |
+| `DEV_ALLOWED_ORIGIN`             | Optional, local only                                                   | No                                         | Your ngrok domain, bare hostname (`next.config.ts`)          |
+
+Docker compose only (server `.env`, see `DEPLOYMENT.md`): `COMPOSE_PROJECT_NAME`, `IMAGE`, `PORT`.
 
 **Not used anywhere in the codebase** — safe to leave out entirely:
 
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY` (leftover from initial Supabase scaffolding, nothing reads it)
 - `SITE_URL` (not read by `lib/env.ts` — `NEXT_PUBLIC_APP_URL` is the one that's actually used)
+- Any Xendit key, Xendit webhook token, forward secret or installment cron secret left over from the legacy direct-Xendit path (removed 2026-12-14); Xendit credentials now live in payment-service
 
 ## Symptom → cause → fix
 
