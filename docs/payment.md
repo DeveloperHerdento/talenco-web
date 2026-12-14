@@ -5,6 +5,11 @@
 > `/api/payment/session`, `/api/payment/installment-session`, `/api/payment/status` and
 > `/api/payment/installment-run-schedule` and the `INSTALLMENT_CRON_SECRET` variable were removed.
 > Sections below that mention them describe the old direct-Xendit flow and are kept for history.
+>
+> **Update 2026-12-14:** the rest of the direct-Xendit path is gone too: `/api/payment/webhook`,
+> `installment-charge-now`, `installment-status`, `lib/installments.ts`, `lib/xendit-payments.ts`,
+> `InstallmentPaymentPanel` and the `XENDIT_SECRET_KEY` / `PEEKA_FORWARD_SECRET` variables.
+> Everything below is history. Current flow: README "Payment Flow" and `docs/architecture/domain-logic.md`.
 
 Status as of this session: **code written, nothing deployed**. No live Xendit account has been
 used, no DB migration has been run against Supabase, and no real card has been charged. Read this
