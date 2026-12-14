@@ -43,15 +43,6 @@ export const checkoutLimiter = make(
     }),
 );
 
-export const installmentCheckoutLimiter = make(
-  () =>
-    new Ratelimit({
-      redis: redis!,
-      limiter: Ratelimit.slidingWindow(3, "1 h"),
-      prefix: "rl:checkout-installment",
-    }),
-);
-
 export const adminLoginLimiter = make(
   () =>
     new Ratelimit({

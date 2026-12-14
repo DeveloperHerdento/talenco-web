@@ -20,7 +20,6 @@ import {
 const schema = z.object({
   accessToken: z.string().uuid(),
   scheme: z.enum(["online", "onsite"]),
-  paymentType: z.enum(["full", "installment"]).default("full"),
 });
 
 const FAILED =
@@ -65,17 +64,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const { accessToken, scheme, paymentType } = result.data;
-
-  if (paymentType === "installment") {
-    return Response.json(
-      {
-        error:
-          "分割払いは現在準備中です。/ Installments are not available yet.",
-      },
-      { status: 400 },
-    );
-  }
+  const { accessToken, scheme } = result.data;
 
   const { data: reg, error: fetchErr } = await supabase
     .from("registrations")
@@ -154,7 +143,7 @@ export async function POST(request: NextRequest) {
     .from("registrations")
     .update({
       scheme,
-      payment_type: paymentType,
+      payment_type: "full",
       display_amount: resolveDisplayAmount(scheme),
       ...(isNewOrder && {
         payment_order_id: checkout.order_id,

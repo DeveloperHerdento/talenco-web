@@ -68,7 +68,7 @@ app/
     layout.tsx                   Locale-scoped layout
     course/page.tsx              Program curriculum / scheme details
     register/page.tsx            4-step registration wizard
-    my/page.tsx                  Token-based status page — payment entry point + installment panel
+    my/page.tsx                  Token-based status page — payment entry point
     (legal)/privacy/page.tsx     Privacy policy
     (legal)/terms/page.tsx       Terms of service
   api/
@@ -77,9 +77,6 @@ app/
     payment/
       checkout/route.ts          POST — creates the order + payment session in payment-service
       order/route.ts             GET  — polled by the client to confirm the payment landed
-      webhook/route.ts           POST — legacy: peeka relays Xendit's webhook here (old direct-Xendit registrations)
-      installment-charge-now/route.ts    POST — legacy installments: user-initiated "pay next"/"pay all remaining"
-      installment-status/route.ts        GET  — polled installment progress
     payments/
       webhook/route.ts           POST — signed events from payment-service; sole authority for marking paid
     admin/
@@ -96,7 +93,7 @@ app/
 components/
   course/     Program/curriculum content sections
   layout/     Navbar, footer, language toggle, mobile drawer
-  payment/    PaymentStep, InstallmentPaymentPanel, PaymentSuccessBadge, shared Xendit Components hook
+  payment/    PaymentStep, PaymentSuccessBadge, shared Xendit Components hook
   register/   RegisterForm, RegisterSidebar
   admin/      AdminTable, InquiriesTable + shared bits (SearchInput, TableSkeletonRows, EmptyTableRow, Pager, Banner)
   sections/   Landing page sections (Hero, FAQ, Testimonials, ...)
@@ -109,9 +106,7 @@ lib/
   admin/            Admin auth/session status, useLoadingPulse, usePaginatedList
   env.ts            Server-only env var validation — throws at import time if anything's missing
   supabase.ts       Supabase client (service-role key, bypasses RLS, server-only)
-  xendit.ts         createCardPaymentSession() — POST https://api.xendit.co/sessions
-  xendit-payments.ts Payments API client (installment plan — saved-card, auto-charged)
-  installments.ts   claimAndChargeInstallments() — shared atomic-claim-then-charge logic
+  payment-service.ts payment-service client (checkout, order lookup)
   admin-auth.ts     Admin session verification
   resend.ts         Resend client
   emails/           Transactional email templates
@@ -145,8 +140,8 @@ Full variable-by-variable reference, sensitivity, and where to get each one:
 
 ## Database
 
-Three tables: `registrations` (one row per applicant) and, for the installment path,
-`installment_plans` + `installments`. Full migration SQL is in **`docs/testing-payment.md`, steps
+Three tables: `registrations` (one row per applicant) and `installment_plans` + `installments`,
+which keep the history of the retired installment path (read-only, shown in `/admin`). Full migration SQL is in **`docs/testing-payment.md`, steps
 1 and 1b** — that's the copy-pasteable source of truth, not duplicated here. RLS is optional
 defense-in-depth only; every query goes through the service-role client server-side (see "RLS" in
 `docs/payment.md`).
@@ -163,12 +158,11 @@ npm run typecheck
 npm run test        # Vitest — pure-logic unit tests, no network/DB required
 ```
 
-Test coverage today is deliberately narrow: pricing/installment math
-(`lib/constants/payment.ts`), the admin status derivation
-(`lib/admin/status.ts`), and the constant-time token comparison
-(`lib/timing-safe.ts`) — the logic that's cheapest to get wrong silently and
-cheapest to test without mocking Supabase/Xendit. The API routes themselves
-have no automated coverage yet.
+Tests cover pricing (`lib/constants/payment.ts`), the admin status derivation
+(`lib/admin/status.ts`), env validation (`lib/env.ts`), the payment-service
+client (`lib/payment-service.ts`), the constant-time token comparison
+(`lib/timing-safe.ts`) and the payment-service webhook
+(`app/api/payments/webhook`). The other API routes have no automated coverage yet.
 
 ## Payment Flow (short version)
 
@@ -183,17 +177,12 @@ Register wizard → POST /api/register → registrations row created, confirmati
 Xendit → payment-service (https://pay.herdento.com/webhooks/xendit) → POST /api/payments/webhook
          (plural, HMAC x-signature) → updates the registration from the order snapshot
 
-Legacy: Xendit → peeka → POST /api/payment/webhook (singular) → verifies peeka's HMAC forward
-         signature → marks old direct-Xendit registrations paid. Never register a Talenco URL
-         in the Xendit dashboard; payment-service create-app uses the plural route.
-
-If payment_type = "installment": /my instead shows InstallmentPaymentPanel — a fixed 4x
-saved-card plan on a separate Xendit surface (Payments API). See docs/payment.md → "Installment plan."
+Never register a Talenco URL in the Xendit dashboard; payment-service create-app uses the plural route.
 ```
 
 Full architecture, every security decision, and why each one was made:
 **`docs/payment.md`** — read this before touching anything under `app/api/payment/`,
-`components/payment/`, or `lib/xendit.ts`.
+`components/payment/`, or `lib/payment-service.ts`.
 
 ## Other Docs
 
@@ -204,7 +193,7 @@ Full architecture, every security decision, and why each one was made:
 | `docs/DEPLOYMENT.md`                | Docker deployment (build, run, verify, rollback)                                      |
 | `docs/deployment-netlify.md`        | Netlify launch checklist, in order (current hosting)                                  |
 | `docs/env-troubleshooting.md`       | Every env var, what it's for, and symptom → cause → fix                               |
-| `docs/architecture/domain-logic.md` | Why the payment, webhook and installment code works the way it does                   |
+| `docs/architecture/domain-logic.md` | Why the payment and webhook code works the way it does                                |
 | `docs/database-migration.md`        | Full Supabase schema reference (SQL applied by hand in the SQL Editor)                |
 | `docs/developer-documentation.md`   | Project hand-over document (scope, architecture, status)                              |
 | `docs/notes/`                       | Local working notes, git-ignored (plans, archived drafts)                             |

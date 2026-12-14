@@ -14,28 +14,10 @@ Rationale moved out of code comments on 2026-12-09 (`refactor/code-cleanup`). Th
 - **`payment_status` column:** legacy, still read by `/my`, admin and the email unique index.
 - **Signature header:** `x-signature: "v1=<hex>[,v1=<hex>]"`. Two values appear during secret rotation; either may match. Contract: `payment-service/docs/integration/CONTRACT.md`.
 
-## Legacy direct-Xendit installments (`lib/xendit-payments.ts`, `app/api/payment/webhook`)
-
-Only for registrations created before payment-service.
-
-- Xendit calls peeka (peekainsight.com), not this app. Peeka relays the raw payload signed with `PEEKA_FORWARD_SECRET` (`sha256=<hex hmac>`).
-- The failed-signature rate limit applies only to requests that already failed the check, so it never throttles real peeka deliveries.
-- `reference_id` is `${planId}-${mode}-${timestamp}`; the UUID prefix names the plan. Matching by amount alone would be ambiguous when two registrants on the same scheme charge at once.
-- Malformed payloads and unknown/expired/canceled events get **200**: retrying cannot fix them and Xendit would keep retrying.
-- `payment.capture` only sees installments 2–4 (installment 1 goes through `payment_session.completed`). It counts every non-paid row, so a plan with an unresolved `manual_pending` row is never marked `completed`.
-- Installment 1 completion: if persisting the saved-card token or the installment row fails, the registration is already paid, so a 5xx would not help (the retry short-circuits at "already paid"). An ops alert is sent instead, and the "payment received" email is skipped so the customer is not told installment 1 succeeded while the DB still shows it scheduled.
-- `payment_token_id` is present only when the session was created with `allow_save_payment_method: "FORCED"`.
-- **Charging** (`lib/installments.ts`): rows are claimed as `charging` before calling Xendit, so a doubled trigger cannot fire two charges. The webhook does the `paid`/`manual_pending` transition. On a charge error the rows go to `manual_pending`, not back to `scheduled`, because the charge may have gone through (e.g. a timeout) and a retry could double-charge. Those rows are flagged for a human to cross-check in Xendit.
-- The charge amount is derived server-side from unpaid rows and never accepted from the client.
-
-## Installment schedule (`lib/constants/payment.ts`)
+## Pricing (`lib/constants/payment.ts`)
 
 - IDR amounts come from the approved JPY sticker price at ¥1 = Rp112.99 (business-provided rate).
 - The JPY equivalent is display-only and safe only before a session is created. Once charged, use `display_amount` from the DB.
-- `INSTALLMENT_PAYMENT_DEADLINE` is set by the business per cohort; installment 4 lands exactly on it.
-- The schedule splits (deadline − today) into 3 equal gaps instead of a fixed 30-day cadence, which would overshoot the deadline.
-- Below `INSTALLMENT_MIN_DAYS_REMAINING` the installment option is hidden.
-- Any integer-division remainder goes into the last installment, so the four amounts sum to the full price.
 
 ## Registration and admin
 
@@ -45,7 +27,7 @@ Only for registrations created before payment-service.
 - `after()` keeps the function alive for email sends instead of a fire-and-forget promise.
 - **Admin auth** (`lib/admin-auth.ts`): one shared password, no user accounts. The cookie is a random token looked up in Redis, so logout revokes the session server-side. In dev (no Redis) it falls back to a deterministic HMAC. The admin login rate limit is tight to slow brute force.
 - Logout redirects instead of returning JSON because a plain HTML form posts to it. It uses `NextResponse.redirect()`, since `Response.redirect()` headers are immutable in some runtimes and `Set-Cookie` could fail.
-- `lib/admin/status.ts` is the single source of truth for the installment status enum and badge mapping.
+- `lib/admin/status.ts` is the single source of truth for the installment status enum and badge mapping. Installments were retired on 2026-12-14; the tables stay as read-only history.
 - On `/admin`, installment lookups run only for `next_step = "payment"` registrants.
 - `/my` logs a query error separately from "no such token".
 - `lib/alerts.ts` emails `OPS_ALERT_EMAIL` (when set) about payment states that need a manual check in the Xendit dashboard, in addition to the logger.
