@@ -10,8 +10,10 @@ Docker deployment, which works alongside it; the hosting switch is a later decis
 | Server folder | `/opt/talenco-web/staging`                    | `/opt/talenco-web/production`                 |
 | Image         | `ghcr.io/developerherdento/talenco-web:<tag>` | `ghcr.io/developerherdento/talenco-web:<tag>` |
 
-External services (no containers): Supabase, Upstash Redis, Resend, Cloudflare Turnstile, Xendit, payment-service.
+External services (no containers): Supabase, Upstash Redis, Resend, Cloudflare Turnstile, payment-service (which owns the Xendit integration).
 Set them up with steps 1–7 of [`deployment-netlify.md`](deployment-netlify.md) first.
+The image is built on `node:24-alpine` (build and runtime stages); Dependabot ignores major Node bumps for the Dockerfile.
+The image is built on `node:24-alpine` (build and runtime stages).
 
 ## A. One-time setup per environment
 
@@ -24,7 +26,7 @@ Set them up with steps 1–7 of [`deployment-netlify.md`](deployment-netlify.md)
      **and** in this `.env` (`lib/env.ts` checks them at runtime). Use the same values in both places.
 4. If the image is in GHCR: `docker login ghcr.io` with a token that can only read packages.
 5. nginx site proxying to `127.0.0.1:<PORT>`, then `sudo certbot --nginx -d <domain>`.
-6. Point the Xendit/payment-service webhook URLs and the installment cron at the new domain (see `payment.md`).
+6. Register the new domain's `https://<domain>/api/payments/webhook` as the app webhook URL in payment-service (see `payment.md`).
 
 ## B. Build and deploy
 

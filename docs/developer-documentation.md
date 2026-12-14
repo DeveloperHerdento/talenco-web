@@ -2,20 +2,19 @@
 
 # Talenco Registration & Payment System Documentation
 
-|                      |                                                                                        |
-| -------------------- | -------------------------------------------------------------------------------------- |
-| **Website**          | talenco.herdento.com (Next.js 16, App Router)                                          |
-| **Developed by**     | Full-Stack Web Developer                                                               |
-| **Execution Period** | June 2026 – September 2026                                                             |
-| **Status**           | Deployed (Live) — installment auto-charge cron and refund flow still pending, see §9.4 |
-| **Last Updated**     | 15 September, 2026                                                                     |
+|                      |                                                                                                                      |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| **Website**          | talenco.herdento.com (Next.js 16, App Router)                                                                        |
+| **Developed by**     | Full-Stack Web Developer                                                                                             |
+| **Execution Period** | June 2026 – September 2026 (initial build); payment-service migration and maintenance through December 2026          |
+| **Status**           | Deployed (Live) — maintenance mode. Card payments go through payment-service; the legacy installment path is removed |
+| **Last Updated**     | 14 December, 2026                                                                                                    |
 
 ## Overview
 
-This document records the build of TalenCo's Global Career Starter Program site: a bilingual
-(ja/en) marketing site, a 4-step registration wizard, an embedded Xendit card-payment flow (full
-payment and a 4× installment plan), and an internal admin dashboard for tracking registrations
-and payments.
+This document describes the platform as it is today: a bilingual (ja/en) marketing site, a 4-step
+registration wizard, an embedded card-payment flow (full payment only) that runs through the internal
+**payment-service**, and an internal admin dashboard for tracking registrations and payments.
 
 ### 1. Objectives
 
@@ -29,42 +28,52 @@ a. **Marketing site**: bilingual (ja/en) landing page, program/course pages, leg
 (privacy/terms), SEO (sitemap, robots, metadata).
 b. **Registration**: a 4-step form (personal info, background, goals, review) with bot protection
 (Cloudflare Turnstile) and a personal, token-based status link sent by email.
-c. **Payment**: embedded Xendit card payment (Sessions API) — pay in full, or a fixed 4×
-installment plan (Sessions API for installment 1, Payments API for installments 2-4,
-auto-charged on a schedule).
+c. **Payment**: embedded Xendit card form (Components SDK), **full payment only**. Orders, the
+Xendit session and payment results are handled by payment-service; this app creates the checkout,
+polls the order, and mirrors the result from a signed webhook. After payment, `/my` shows a thank-you
+note and the participant LINE group invite, and a payment-received email is sent.
 d. **Admin dashboard**: single-password internal tool to view registrations, inquiries, and
-payment/installment status.
-e. **Exclusions**: no refund flow yet, no self-serve card replacement for a declined installment,
-no automated webhook-reconciliation job — see §9.4 for the full list.
+payment status. Registrations that used the retired installment plan keep their installment history
+there (read-only).
+e. **Exclusions**: no installment plans (retired 2026-12-14), no refund flow, no automated
+webhook-reconciliation job — see "Known Gaps" below.
 
 ## Technology Overview
 
 ### 1. Technology Stack
 
-| Component                | Technology           | Version                        | Purpose                                         |
-| ------------------------ | -------------------- | ------------------------------ | ----------------------------------------------- |
-| Framework                | Next.js              | 16.2.9 (App Router)            | Application framework, SSR + API routes         |
-| UI Library               | React                | 19.2.4                         | Component rendering                             |
-| Language                 | TypeScript           | ^5                             | Type safety                                     |
-| Styling                  | Tailwind CSS         | ^4                             | Utility-first styling                           |
-| Database                 | Supabase (Postgres)  | —                              | Registrations, installment plans/rows           |
-| Payments                 | Xendit               | Sessions API + Payments API v3 | Card payment, saved-card installments           |
-| Email                    | Resend               | —                              | Confirmation, payment, and reminder emails      |
-| Bot protection           | Cloudflare Turnstile | —                              | Registration form abuse prevention              |
-| Rate limiting / sessions | Upstash Redis        | —                              | Request rate limits, admin session store        |
-| Testing                  | Vitest               | ^3                             | Unit tests for pricing/installment/status logic |
-| Deployment               | Netlify              | —                              | Hosting, build, environment variables           |
-| Large file storage       | Git LFS              | —                              | `public/assets/testimonies.mp4`                 |
+| Component                | Technology            | Version                                  | Purpose                                                 |
+| ------------------------ | --------------------- | ---------------------------------------- | ------------------------------------------------------- |
+| Framework                | Next.js               | 16.5.1 (App Router)                      | Application framework, SSR + API routes                 |
+| UI Library               | React                 | 19.2.4                                   | Component rendering                                     |
+| Language                 | TypeScript            | ^5                                       | Type safety                                             |
+| Runtime                  | Node.js               | 24 (`.nvmrc`, Docker `node:24-alpine`)   | Server runtime                                          |
+| Styling                  | Tailwind CSS          | ^4                                       | Utility-first styling                                   |
+| Animation / icons        | motion, lucide-react  | motion 12, lucide-react 1                | Reveal animations, icons                                |
+| Database                 | Supabase (Postgres)   | —                                        | Registrations, event dedupe, legacy installment history |
+| Payments                 | payment-service       | HTTP API (`/v1/checkouts`, `/v1/orders`) | Orders and Xendit session; signed webhooks back         |
+| Card form                | xendit-components-web | 0.0.x                                    | Embedded card fields (browser only)                     |
+| Email                    | Resend                | —                                        | Registration and payment-received emails                |
+| Bot protection           | Cloudflare Turnstile  | —                                        | Registration form abuse prevention                      |
+| Rate limiting / sessions | Upstash Redis         | —                                        | Request rate limits, admin session store                |
+| Testing                  | Vitest                | ^5                                       | Unit tests (pricing, status, env, signature, webhook)   |
+| CI                       | GitHub Actions        | shared `ci-node` workflow                | Runs on pull requests and pushes to `develop`/`main`    |
+| Deployment               | Netlify (current)     | —                                        | Hosting, build, environment variables                   |
+| Container                | Docker + compose      | Next.js standalone                       | Alternative deployment, see `DEPLOYMENT.md`             |
+| Large file storage       | Git LFS               | —                                        | `public/assets/testimonies.mp4`                         |
+
+Dependabot (npm, GitHub Actions, Docker) opens its pull requests against `develop`.
 
 ### 2. External Services & Integrations
 
-| Service              | Used for                                                   | Notes                                                                                                |
-| -------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Xendit               | Card capture, saved-card tokenization, installment charges | Two surfaces: Sessions API (`lib/xendit.ts`) and Payments API v3 (`lib/xendit-payments.ts`) — see §9 |
-| Supabase             | Primary datastore                                          | Service-role client, server-only, no RLS required (see `docs/payment.md` → "RLS")                    |
-| Resend               | Transactional email                                        | Registration confirmation, payment received, installment reminders/failures, ops alerts              |
-| Upstash Redis        | Rate limiting + admin session store                        | No-op in local dev (`NODE_ENV=development`)                                                          |
-| Cloudflare Turnstile | Human verification on the registration form                | Dev-bypass path when no site key is configured                                                       |
+| Service              | Used for                                               | Notes                                                                                                      |
+| -------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| payment-service      | Checkout/order creation, order status, signed webhooks | Client in `lib/payment-service.ts`; env `PAYMENT_SERVICE_URL`, `PAYMENT_APP_KEY`, `PAYMENT_WEBHOOK_SECRET` |
+| Xendit               | Card capture                                           | Reached only through payment-service; this app holds no Xendit key and receives no Xendit webhook          |
+| Supabase             | Primary datastore                                      | Service-role client, server-only, no RLS required (see `payment.md` → "Security decisions")                |
+| Resend               | Transactional email                                    | Registration confirmation, payment received                                                                |
+| Upstash Redis        | Rate limiting + admin session store                    | No-op in local dev (`NODE_ENV=development`)                                                                |
+| Cloudflare Turnstile | Human verification on the registration form            | Dev-bypass path when no site key is configured                                                             |
 
 ## Developed Pages & Routes
 
@@ -72,30 +81,28 @@ no automated webhook-reconciliation job — see §9.4 for the full list.
 
 Dashboard/code navigation: `app/[lang]/`.
 
-| Page             | Route                     | Purpose                                                    |
-| ---------------- | ------------------------- | ---------------------------------------------------------- |
-| Home             | `/{lang}`                 | Landing page — hero, programs, benefits, testimonials, FAQ |
-| Course           | `/{lang}/course`          | Curriculum, schedule, pricing schemes                      |
-| Register         | `/{lang}/register`        | 4-step registration wizard                                 |
-| My Status        | `/{lang}/my?token=`       | Token-based registration/payment status page               |
-| Privacy Policy   | `/{lang}/(legal)/privacy` | Privacy policy                                             |
-| Terms of Service | `/{lang}/(legal)/terms`   | Terms and conditions                                       |
+| Page             | Route                     | Purpose                                                                    |
+| ---------------- | ------------------------- | -------------------------------------------------------------------------- |
+| Home             | `/{lang}`                 | Landing page — hero, programs, benefits, testimonials, FAQ                 |
+| Course           | `/{lang}/course`          | Curriculum, schedule, pricing schemes                                      |
+| Register         | `/{lang}/register`        | 4-step registration wizard                                                 |
+| My Status        | `/{lang}/my?token=`       | Token-based status; payment step; thank-you note and LINE invite once paid |
+| Privacy Policy   | `/{lang}/(legal)/privacy` | Privacy policy                                                             |
+| Terms of Service | `/{lang}/(legal)/terms`   | Terms and conditions                                                       |
 
 ### 2. API Routes
 
 Code navigation: `app/api/`.
 
-| Route                                 | Method | Purpose                                                                   |
-| ------------------------------------- | ------ | ------------------------------------------------------------------------- |
-| `/api/register`                       | POST   | Validates and inserts a registration; sends confirmation email            |
-| `/api/payment/checkout`               | POST   | Creates the order and payment session in payment-service                  |
-| `/api/payment/order`                  | GET    | Polled payment status (reads payment-service)                             |
-| `/api/payments/webhook`               | POST   | Signed events from payment-service (HMAC `x-signature`)                   |
-| `/api/payment/installment-charge-now` | POST   | Legacy installments only: user-initiated "pay next" / "pay all remaining" |
-| `/api/payment/installment-status`     | GET    | Polled installment progress                                               |
-| `/api/payment/webhook`                | POST   | Sole authority for marking a payment paid; Xendit calls this              |
-| `/api/admin/login`                    | POST   | Admin session login                                                       |
-| `/api/admin/logout`                   | POST   | Admin session logout                                                      |
+| Route                   | Method | Purpose                                                                                               |
+| ----------------------- | ------ | ----------------------------------------------------------------------------------------------------- |
+| `/api/health`           | GET    | Liveness check (Docker healthcheck); touches no dependency                                            |
+| `/api/register`         | POST   | Validates and inserts a registration; sends confirmation email                                        |
+| `/api/payment/checkout` | POST   | Creates (or resumes) the order and card session in payment-service                                    |
+| `/api/payment/order`    | GET    | Polled order status (reads payment-service; never writes)                                             |
+| `/api/payments/webhook` | POST   | Signed events from payment-service (`x-timestamp` + HMAC `x-signature`); sole writer of payment state |
+| `/api/admin/login`      | POST   | Admin session login                                                                                   |
+| `/api/admin/logout`     | POST   | Admin session logout                                                                                  |
 
 ### 3. Admin Panel
 
@@ -108,85 +115,80 @@ Code navigation: `app/admin/`.
 
 ## Data Model
 
-Three Supabase tables. Full migration SQL: `docs/testing-payment.md`.
+Four Supabase tables. Full SQL: `database-migration.md`.
 
-| Table               | Purpose                                                                                                                                                  |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `registrations`     | One row per applicant — profile fields, `status` (`pending`\|`paid`\|`failed`\*), `payment_type` (`full`\|`installment`), Xendit session/payment linkage |
-| `installment_plans` | One row per registration on the installment path — `status` (`pending`\|`active`\|`completed`\|`failed`\*), saved `payment_token_id`, `card_last4`       |
-| `installments`      | 4 rows per plan — `installment_no`, `amount`, `due_date`, `status` (`scheduled`\|`charging`\|`paid`\|`manual_pending`\|`failed`\*)                       |
+| Table                      | Purpose                                                                                                                                                                                                                                                                                            |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `registrations`            | One row per applicant — profile fields, `status` (`pending`\|`paid`\|`failed`\*), `scheme`, `payment_type` (`full`; legacy rows may hold `installment`), and the payment-service mirror: `payment_order_id`, `payment_status`, `payment_version`, `installments_paid`, `display_amount`, `paid_at` |
+| `processed_payment_events` | One row per processed webhook event id; dedupes redeliveries                                                                                                                                                                                                                                       |
+| `installment_plans`        | **Read-only history** of the retired installment path, shown in `/admin`; no new writes                                                                                                                                                                                                            |
+| `installments`             | **Read-only history**, 4 rows per legacy plan (`INSTALLMENT_COUNT = 4` is kept for this view); no new writes                                                                                                                                                                                       |
 
-\* `failed` is defined in each status enum but never actually written by any code path today —
-confirmed by a full audit of this codebase. Not a bug (nothing depends on it), but worth knowing
-if a stuck/incomplete registration ever needs an admin to unblock re-registration.
+\* `failed` is defined in the status enums but is not written by any code path today. Not a bug
+(nothing depends on it), but worth knowing if a stuck registration ever needs an admin to unblock
+re-registration.
 
 ## Environment Variables
 
-Enforced at startup by `lib/env.ts` — the app throws on boot if a required one is missing.
-Full reference: `docs/env-troubleshooting.md`.
+Enforced at startup by `lib/env.ts` — the app throws on boot if a required one is missing (builds on
+GitHub Actions fill placeholders). Every variable is listed in `.env.example`; reference:
+`env-troubleshooting.md`.
 
-| Variable                                                                               | Required     | Purpose                                                                                          |
-| -------------------------------------------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------ |
-| `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`                                | Yes          | Supabase project + server-only service-role key                                                  |
-| `XENDIT_SECRET_KEY`                                                                    | Yes          | Xendit API auth (use `xnd_production_...` in prod)                                               |
-| `XENDIT_WEBHOOK_TOKEN`                                                                 | Yes          | Verifies inbound Xendit webhooks — **separate value for test vs. live mode**                     |
-| `RESEND_API_KEY`, `RESEND_FROM_EMAIL`                                                  | Yes          | Transactional email                                                                              |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`                                   | Yes          | Must be a **read-write** token — a read-only token causes `NOPERM ... evalsha` errors (see §9.5) |
-| `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`                               | Yes / Public | Bot protection                                                                                   |
-| `ADMIN_PASSWORD`                                                                       | Yes          | Shared admin login password                                                                      |
-| `NEXT_PUBLIC_APP_URL`                                                                  | Yes          | Production domain, used in email links                                                           |
-| `FORWARD_APP2_URL` / `FORWARD_APP2_SECRET`, `FORWARD_APP3_URL` / `FORWARD_APP3_SECRET` | Optional     | Webhook fan-out to other internal systems — see `docs/WEBHOOK_FANOUT_PLAN.md`                    |
-| `FORWARD_TIMEOUT_MS`, `FORWARD_MAX_RETRIES`                                            | Optional     | Fan-out timeout/retry tuning (defaults: 5000ms / 3)                                              |
-| `OPS_ALERT_EMAIL`                                                                      | Optional     | Emails payment-reconciliation problems instead of only logging                                   |
+| Variable                                                           | Required | Purpose                                                                                                                |
+| ------------------------------------------------------------------ | -------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`            | Yes      | Supabase project + server-only service-role key                                                                        |
+| `PAYMENT_SERVICE_URL`, `PAYMENT_APP_KEY`, `PAYMENT_WEBHOOK_SECRET` | Yes      | payment-service base URL, app key, and the secret that signs its webhook events                                        |
+| `RESEND_API_KEY`, `RESEND_FROM_EMAIL`                              | Yes      | Transactional email                                                                                                    |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`               | Yes      | Must be a **read-write** token — a read-only token causes `NOPERM ... evalsha` errors (see Deployment Troubleshooting) |
+| `TURNSTILE_SECRET_KEY`                                             | Yes      | Bot protection (server)                                                                                                |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`                                   | Public   | Turnstile widget; empty = dev-bypass path                                                                              |
+| `ADMIN_PASSWORD`                                                   | Yes      | Shared admin login password                                                                                            |
+| `NEXT_PUBLIC_APP_URL`                                              | Yes      | Production domain, used in email links and the payment return URL                                                      |
+| `OPS_ALERT_EMAIL`                                                  | Optional | Recipient for `sendOpsAlert` (`lib/alerts.ts`); nothing calls it yet                                                   |
+| `DEV_ALLOWED_ORIGIN`                                               | Optional | Local ngrok domain for `allowedDevOrigins`                                                                             |
+
+The Docker compose server `.env` additionally uses `COMPOSE_PROJECT_NAME`, `IMAGE` and `PORT`
+(see `DEPLOYMENT.md`).
 
 ## Payment & Business Logic
 
+Detail: `payment.md` (flow, security), `architecture/domain-logic.md` (why), `testing-payment.md`.
+
 ### 1. Full Payment Flow
 
-Applicant picks a scheme on `/register` → `POST /api/payment/session` creates a Xendit Sessions-API
-session (card entered directly in Xendit's embedded iframe — card data never touches this server)
-→ Xendit's `payment_session.completed` webhook is the **only** thing that marks a registration
-`paid`, after cross-checking the amount/currency against what the server itself recorded when the
-session was created.
+Applicant registers, then opens `/my?token=` from the email, picks a scheme (Online or On-Site) and
+clicks "Enter Card Details" → `POST /api/payment/checkout` creates a ONE_TIME order in payment-service
+(charged in IDR; the JPY display amount is stored on the registration) → the card is entered in
+Xendit's embedded iframe (card data never touches this server) → on `session-complete` the browser
+polls `GET /api/payment/order` → payment-service calls `POST /api/payments/webhook`, which marks the
+registration `paid` and sends the payment-received email. The amount always comes from
+`PROGRAM_FEES`, never from the client.
 
-### 2. Installment Plan Flow
+### 2. Webhook Handling & Security
 
-Same Sessions-API session as above for installment 1, opened with
-`allow_save_payment_method: "FORCED"` so Xendit returns a reusable card token on the same webhook.
-Installments 2–4 charge that saved token via the Payments API v3 (`POST /v3/payment_requests`),
-triggered either by the customer ("Pay Next" / "Pay All Remaining" on `/my`) or by the daily
-`installment-run-schedule` cron (not yet wired to any trigger — see §9.4).
+`POST /api/payments/webhook` verifies `x-timestamp`/`x-signature` (HMAC-SHA256 over
+`<timestamp>.<raw body>`, 5-minute window, constant-time compare, two signatures accepted during
+secret rotation) before parsing the body. It then updates `registrations` from the order snapshot only
+when `order.version` is newer than `payment_version`, records the event id in
+`processed_payment_events`, and emails once per event. The order status → `payment_status` mapping is
+in `payment.md`.
 
-**Note:** every state transition that must happen exactly once (claiming a payment session,
-claiming an installment before charging it) is a single conditional database `UPDATE`, not a
-separate read-then-write — this is what prevents a double-click or a retried cron tick from
-firing two charges for the same installment.
+### 3. Installments (retired)
 
-### 3. Webhook Handling & Security
-
-`POST /api/payment/webhook` verifies Xendit's `x-callback-token` with a constant-time comparison
-before parsing the body, then branches on the `event` field:
-
-- `payment_session.completed` → full payment or installment 1
-- `payment.capture` → installments 2-4
-
-Optionally fans out the raw payload to other internal systems (`lib/webhook-forward.ts`), each
-destination signed with its **own** secret — never the same value as `XENDIT_WEBHOOK_TOKEN`, since
-that secret also authenticates inbound calls from Xendit itself.
+The fixed 4x installment plan and its direct-Xendit code were removed on 2026-12-14. Existing
+`installment_plans`/`installments` rows are history only and are still listed in `/admin`.
 
 ### 4. Known Gaps / Not Yet Implemented
 
-- **Installment auto-charge lives in payment-service** (`daily-billing` job). The old
-  `installment-run-schedule` route was removed on 2026-11-22: it was never wired to a cron, and running
-  it next to payment-service could charge the same installment twice.
-- **No refund flow.** Planned design: `docs/notes/plans/payment-hardening-plan.md` (local notes). Xendit refunds don't
-  require waiting for settlement (payment just needs to be `SUCCEEDED`), but cost an extra
-  processing fee on top of the original — see that doc for the full cost/tradeoff breakdown.
-- **No webhook-loss reconciliation job.** If a webhook is lost in transit, a registration can stay
-  `pending` even though Xendit actually captured payment — needs a periodic job that polls
-  Xendit directly for stuck sessions.
-- **No self-serve card replacement.** A declined installment can be retried, but always against
-  the same saved card — no flow yet to tokenize a different one.
+- **No refund flow.**
+- **No webhook-loss reconciliation job.** If a webhook is lost, a registration can stay `pending`
+  even though payment-service has a paid order; the order poll reads payment-service but does not
+  write to Supabase.
+- **`sendOpsAlert` is unused.** `lib/alerts.ts` and `OPS_ALERT_EMAIL` exist but no code path
+  triggers an alert.
+- **No CSP/security headers and no error monitoring** — only structured JSON logs (`lib/logger.ts`).
+- **Automated test coverage is partial:** pricing, admin status, env validation, the payment-service
+  client/signature, timing-safe compare and the payment webhook. The other routes have no tests.
 
 ### 5. Deployment Troubleshooting
 
@@ -201,14 +203,22 @@ variables, and redeploy.
 platform actually fetches LFS objects during build — otherwise it only gets the ~133-byte LFS
 pointer file instead of the real video.
 
-**Xendit live-mode webhook setup**
-Live and test mode have separate webhook URL/token configuration in the Xendit dashboard. Only
-two dashboard sections are relevant to this codebase: **Payment Session** (Completed + Expired)
-and **Payment Requests V3** — point all of them at
-`https://pay.herdento.com/webhooks/xendit` (payment-service, not Talenco; Talenco gets `/api/payments/webhook` from payment-service). Everything else in Xendit's webhook list
-(Virtual Accounts, Disbursement, Invoices, E-Wallets, etc.) is unused by this app.
+**Payment webhook never arrives**
+Xendit talks only to payment-service. The webhook URL registered for the Talenco app in
+payment-service must be this site's `/api/payments/webhook` (plural), and `PAYMENT_WEBHOOK_SECRET`
+must match the app's secret. A `401` in the logs (`Payment event: invalid signature`) means a secret
+or clock mismatch. Do not register any Talenco URL in the Xendit dashboard.
+
+## Git Flow
+
+Task branches are cut from `develop` and merged back by pull request (squash). A release is a
+`develop` → `main` pull request merged with a merge commit; a production hotfix is branched from
+`main`. `docs/` is tracked in git (PDFs and `docs/notes/` are git-ignored).
 
 ## Changelog
+
+Entries v0.1 to v0.6 describe the code as it was at that time; parts of it (direct Xendit calls,
+installments, webhook fan-out) were later removed.
 
 ### v0.1 — Marketing site (25 Jun – 24 Aug 2026)
 
@@ -254,3 +264,20 @@ pagination and search.
   `docs/notes/archive/deployment-and-bridge-steps.md` (now local notes, git-ignored).
 - Deployed to Netlify (`talenco.herdento.com`); diagnosed and documented a production `500` on
   `/api/register` caused by a read-only Upstash Redis token.
+
+### v0.7 — payment-service migration and legacy removal (22 Nov – 14 Dec 2026)
+
+- Payments moved to payment-service: `lib/payment-service.ts`, `POST /api/payment/checkout`,
+  `GET /api/payment/order` and the signed `POST /api/payments/webhook` (version-guarded mirror plus
+  `processed_payment_events` dedupe).
+- Removed the legacy direct-Xendit path (PR #40): the old Xendit webhook, `installment-charge-now`,
+  `installment-status` (and, earlier, `installment-session` and `installment-run-schedule`),
+  `lib/installments.ts`, `lib/xendit-payments.ts`, `lib/emails/installments.ts`, the installment
+  panel, and the `XENDIT_SECRET_KEY`, `PEEKA_FORWARD_SECRET`, `INSTALLMENT_CRON_SECRET` variables.
+  Checkout is full payment only; the installment tables remain as read-only history in `/admin`.
+- `/my` shows paid users the thank-you note and the LINE group invite.
+- Dependency upgrades: Next.js 16.5.1, React 19.2.4, Vitest 5, `@types/node` 24, Node 24 (Docker
+  `node:24-alpine`), plus motion 12, lucide-react 1.89 and xendit-components-web 0.0.47 via sync PR #44.
+- Repository aligned with the company standard: CI workflow, PR template, CODEOWNERS, Dependabot
+  targeting `develop`, `.env.example`, `.nvmrc`, Docker image + `docker-compose.yml`, `/api/health`.
+- `docs/` is now tracked in git; documentation refreshed to match the code.
