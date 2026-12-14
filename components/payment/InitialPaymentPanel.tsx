@@ -1,13 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { Reveal } from "@/components/ui/Reveal";
-import { Spinner } from "@/components/ui/Spinner";
 import { PaymentStep } from "@/components/payment/PaymentStep";
 import { PaymentSuccessBadge } from "@/components/payment/PaymentSuccessBadge";
 import { LineGroupInvite } from "@/components/payment/LineGroupInvite";
-import type { PaymentType } from "@/lib/constants/payment";
 
 type InitialPaymentPanelProps = {
   accessToken: string;
@@ -18,27 +15,9 @@ export function InitialPaymentPanel({
   accessToken,
   locale,
 }: InitialPaymentPanelProps) {
-  const router = useRouter();
-  const [paidType, setPaidType] = useState<PaymentType | null>(null);
-  useEffect(() => {
-    if (paidType === "installment") {
-      router.push(`/${locale}/my?token=${accessToken}`);
-    }
-  }, [paidType, locale, accessToken, router]);
+  const [paid, setPaid] = useState(false);
 
-  if (paidType === "installment") {
-    return (
-      <Reveal className="mx-auto flex w-full max-w-lg flex-col items-center gap-4 rounded-2xl border border-[#ececec] p-10 shadow-sm text-center">
-        <Spinner className="size-8 text-brand-blue" />
-        <p className="text-sm text-black/60">
-          登録状況ページへ移動しています... / Redirecting to your registration
-          status...
-        </p>
-      </Reveal>
-    );
-  }
-
-  if (paidType === "full") {
+  if (paid) {
     return (
       <Reveal className="mx-auto flex w-full max-w-lg flex-col items-center gap-4 rounded-2xl border border-[#ececec] p-10 shadow-sm text-center">
         <div className="mb-2 w-full border-b border-[#ececec] pb-5 text-left">
@@ -65,7 +44,7 @@ export function InitialPaymentPanel({
     <PaymentStep
       accessToken={accessToken}
       locale={locale}
-      onPaid={setPaidType}
+      onPaid={() => setPaid(true)}
     />
   );
 }
